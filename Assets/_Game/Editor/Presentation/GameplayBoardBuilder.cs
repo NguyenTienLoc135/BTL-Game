@@ -419,8 +419,12 @@ namespace BTLGame.EditorTools
         // Mặt trước (cửa) của công trình quay vào giữa bàn ở hai cạnh bên.
         private static float StructureYaw(Vector2 inward) => IsSideTile(inward) ? (inward.x > 0f ? -90f : 90f) : 0f;
 
+        // Hàng trên/dưới: chữ canh theo đáy khung, đáy nằm ngay trên ô giá thuê, nên tên dài hai dòng mọc lên trên chứ không bị che.
+        private const float NameBottomY = -49f;
+        private const float NameBoxHeight = 120f;
+
         private static Vector2 NamePosition(Vector2 center, Vector2 inward)
-            => IsSideTile(inward) ? center + inward * 12f : center + new Vector2(0f, -30f);
+            => IsSideTile(inward) ? center + inward * 12f : center + new Vector2(0f, NameBottomY + NameBoxHeight / 2f);
 
         private static Vector2 RentPosition(Vector2 center, Vector2 inward)
             => IsSideTile(inward) ? center + inward * 78f : center + new Vector2(0f, -78f);
@@ -452,11 +456,16 @@ namespace BTLGame.EditorTools
             }
 
             Vector2 textPos = NamePosition(center, inward);
-            Vector2 textBox = IsSideTile(inward) ? new Vector2(190f, 60f) : new Vector2(Mathf.Min(size.x * 100f, 220f) - 10f, 120f);
+            Vector2 textBox = IsSideTile(inward) ? new Vector2(190f, 60f) : new Vector2(Mathf.Min(size.x * 100f, 220f) - 10f, NameBoxHeight);
 
             // Thành phố và bãi biển chỉ có tên (không cờ, không icon).
             Text label = NewLabel(labelCanvas, "Name", tile.Name, Bold, 34, TextDark, textPos, textBox);
             label.rectTransform.localRotation = TileTextRotation(inward);
+            if (!IsSideTile(inward))
+            {
+                label.alignment = TextAnchor.LowerCenter;
+                label.lineSpacing = 0.85f;
+            }
         }
 
         /// <summary>Ô giá thuê nền trắng, đặt ở chỗ không bị công trình che.</summary>
