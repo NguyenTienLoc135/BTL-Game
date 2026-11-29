@@ -159,7 +159,7 @@ namespace BTLGame.Presentation
         {
             if (_mode == MainMenuMode.VsBot)
             {
-                return seat == 0 ? "Bạn" : "Bot " + seat;
+                return seat == 0 ? "Bạn" : "Máy " + seat;
             }
 
             return "Người chơi " + (seat + 1);

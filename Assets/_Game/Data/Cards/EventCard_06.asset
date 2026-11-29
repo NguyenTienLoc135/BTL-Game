@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BTLGame.Cards.EventCardData
   _id: 6
   _title: "N\u1ED9p ph\u1EA1t thu\u1EBF"
-  _description: "N\u1ED9p 20% t\u1ED5ng t\xE0i s\u1EA3n t\u1EA1i l\xFAc ph\xE1t sinh; Lu\u1EADt S\u01B0 Passive gi\u1EA3m 25% ri\xEAng thu\u1EBF th\u1EBB."
+  _description: "N\u1ED9p 20% t\u1ED5ng t\xE0i s\u1EA3n t\u1EA1i l\xFAc ph\xE1t sinh; Lu\u1EADt S\u01B0 (n\u1ED9i t\u1EA1i) gi\u1EA3m 25% ri\xEAng thu\u1EBF th\u1EBB."
   _actionKind: 5
   _canBeHeld: 0

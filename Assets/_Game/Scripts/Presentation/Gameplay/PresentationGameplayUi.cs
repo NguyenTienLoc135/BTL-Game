@@ -11,17 +11,21 @@ namespace BTLGame.Presentation
     /// Là cầu nối presentation: nhận GameHUDSnapshot từ UnityMatchHost, phát ý định (GameplayUiAction / DecisionSubmission) về host;
     /// KHÔNG ghi trạng thái trận và không tính luật. Gắn vào object "GameplayUi" (do GameplaySceneBuilder tạo và gán field).
     /// </summary>
-    public sealed class PresentationGameplayUi : MonoBehaviour, IGameplayUi
+    public sealed class PresentationGameplayUi : MonoBehaviour, IGameplayUi, IPanelViewingState
     {
+        /// <summary>Có bất kỳ popup nào đang mở (chỉ popup đang bật mới được tìm thấy).</summary>
+        public bool IsViewingPanel => FindObjectsByType<UiPopup>().Length > 0;
+
         [SerializeField] private GameplayHudView _hud;
         [SerializeField] private DecisionPopupView _decision;
-        [SerializeField] private InfoPopupView _assets;
-        [SerializeField] private InfoPopupView _status;
+        [SerializeField] private AssetsPanelView _assetsPanel;
         [SerializeField] private EventCardCatalog _cardCatalog;
+
+        [SerializeField] private StatusPanelView _statusPanel;
+        [SerializeField] private EventCardPopupView _cardPanel;
 
         public event Action<GameplayUiAction> ActionRequested;
         public event Action<DecisionSubmission> DecisionRequested;
-        public event Action<EventCardIntent> CardIntentRequested;
 
         // Sự kiện cho lớp hiệu ứng âm thanh (GameplaySfx); không ảnh hưởng luật.
         public event Action RollClicked;
@@ -41,7 +45,9 @@ namespace BTLGame.Presentation
             }
 
             if (_decision != null) _decision.Submitted += OnDecisionSubmitted;
-            if (_assets != null) _assets.ActionClicked += OnSell;
+            if (_cardPanel != null) _cardPanel.Submitted += OnDecisionSubmitted;
+            if (_assetsPanel != null) _assetsPanel.SellClicked += OnSell;
+            if (_statusPanel != null) _statusPanel.UseCardRequested += OnUseCard;
         }
 
         private void OnDisable()
@@ -55,7 +61,9 @@ namespace BTLGame.Presentation
             }
 
             if (_decision != null) _decision.Submitted -= OnDecisionSubmitted;
-            if (_assets != null) _assets.ActionClicked -= OnSell;
+            if (_cardPanel != null) _cardPanel.Submitted -= OnDecisionSubmitted;
+            if (_assetsPanel != null) _assetsPanel.SellClicked -= OnSell;
+            if (_statusPanel != null) _statusPanel.UseCardRequested -= OnUseCard;
         }
 
         public void Render(GameHUDSnapshot snapshot)
@@ -65,8 +73,12 @@ namespace BTLGame.Presentation
             SnapshotRendered?.Invoke(snapshot);
         }
 
+        private bool _rollReopensJail;
+
         public void SetRollLabel(string label)
         {
+            _rollReopensJail = label == DecisionOptionIds.ReopenJailLabel || label == DecisionOptionIds.ReopenSaleLabel ||
+                label == DecisionOptionIds.ReopenPaymentLabel;
             if (_hud != null) _hud.SetRollLabel(label);
         }
 
@@ -82,6 +94,23 @@ namespace BTLGame.Presentation
             if (prompt == null) throw new ArgumentNullException(nameof(prompt));
             if (_decision == null) throw new InvalidOperationException("DecisionPopupView chưa được gán.");
 
+            if (_cardPanel != null && _cardCatalog != null && _cardCatalog.TryGet(id, out EventCardData data))
+            {
+                string owner = _last?.PlayerName ?? string.Empty;
+                long cash = _last?.Cash ?? 0;
+                if (_last != null)
+                    foreach (HudPlayerInfo player in _last.Players)
+                        if (player.Id == prompt.ActorId)
+                        {
+                            owner = player.Name + " – " + player.RoleName;
+                            cash = player.Cash;
+                        }
+
+                _cardPanel.Show(prompt, id, data.Title, data.Description, owner, cash);
+                DecisionShown?.Invoke(prompt);
+                return;
+            }
+
             // Thẻ sự kiện dùng cùng popup quyết định; tiêu đề/mô tả lấy từ EventCardCatalog (dữ liệu của nhóm C).
             if (_cardCatalog != null && _cardCatalog.TryGet(id, out EventCardData card))
             {
@@ -96,6 +125,7 @@ namespace BTLGame.Presentation
 
         public bool CompleteDecision(long decisionId)
         {
+            if (_cardPanel != null && _cardPanel.Complete(decisionId)) return true;
             return _decision != null && _decision.Complete(decisionId);
         }
 
@@ -103,11 +133,12 @@ namespace BTLGame.Presentation
 
         private void OnRoll()
         {
-            RollClicked?.Invoke();
+            if (!_rollReopensJail) RollClicked?.Invoke();   // mở lại màn ở tù thì không phát tiếng xúc xắc
             Request(GameplayUiActionKind.Roll);
         }
         private void OnSkill() => Request(GameplayUiActionKind.UseActiveSkill);
         private void OnSell() => Request(GameplayUiActionKind.OpenSellSelection);
+        private void OnUseCard() => Request(GameplayUiActionKind.UseHeldCard);
 
         private void Request(GameplayUiActionKind kind)
         {
@@ -121,18 +152,12 @@ namespace BTLGame.Presentation
 
         private void OnAssets()
         {
-            if (_assets != null && _last != null)
-            {
-                _assets.Show(_last.PropertyLines, "Chưa có dữ liệu trận.", _last.CanSell);
-            }
+            if (_assetsPanel != null && _last != null) _assetsPanel.Show(_last);
         }
 
         private void OnStatus()
         {
-            if (_status != null && _last != null)
-            {
-                _status.Show(_last.StatusLines, "Chưa có dữ liệu trận.", false);
-            }
+            if (_statusPanel != null && _last?.StatusDetail != null) _statusPanel.Show(_last.StatusDetail);
         }
 
         // Thẻ sự kiện cũng đi qua popup quyết định chung; host nhận qua DecisionRequested như mọi lựa chọn khác.

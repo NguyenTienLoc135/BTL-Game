@@ -6,6 +6,7 @@ namespace BTLGame.Board
     public enum BoardTileAppearance { Start, City, Beach, Jail, Event, Festival, Teleport, Tax }
     public enum PropertyVisualLevel { Stake = 1, House1, House2, House3, Hotel }
 
+    /// <summary>Thông tin hiển thị của một ô: tên, quốc gia, mã, giá, màu.</summary>
     public sealed class BoardTileVisualDefinition
     {
         public int TileId { get; }

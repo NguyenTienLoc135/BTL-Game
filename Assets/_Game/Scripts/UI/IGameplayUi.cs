@@ -3,16 +3,20 @@ using BTLGame.Cards;
 
 namespace BTLGame.UI
 {
+    /// <summary>Giao diện cho biết người chơi đang mở một màn xem (tài sản, trạng thái, tạm dừng...).</summary>
+    public interface IPanelViewingState
+    {
+        bool IsViewingPanel { get; }
+    }
+
     /// <summary>
-    /// Hợp đồng giữa UnityMatchHost (Core) và giao diện trận đấu. Có hai bản cài đặt: GameplayUIController (TMP, prefab của Codex)
-    /// và PresentationGameplayUi (giao diện mới). Host chỉ biết interface này nên đổi giao diện không đụng tới Core.
-    /// View chỉ hiển thị snapshot và phát ý định; không ghi trạng thái trận.
+    /// Hợp đồng giữa UnityMatchHost (Core) và giao diện trận đấu; bản cài đặt đang dùng là PresentationGameplayUi.
+    /// Host chỉ biết interface này nên đổi giao diện không phải sửa luật.
     /// </summary>
     public interface IGameplayUi
     {
         event Action<GameplayUiAction> ActionRequested;
         event Action<DecisionSubmission> DecisionRequested;
-        event Action<EventCardIntent> CardIntentRequested;
 
         void Render(GameHUDSnapshot snapshot);
         void SetRollLabel(string label);

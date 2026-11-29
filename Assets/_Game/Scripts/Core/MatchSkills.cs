@@ -5,6 +5,7 @@ using BtlGame.Skills;
 
 namespace BtlGame.Core
 {
+    /// <summary>Thực thi kỹ năng chủ động và tuyệt kỹ của 6 nghề.</summary>
     public sealed partial class MatchCoordinator
     {
         private bool HasPurchaseCoupon(int playerId)
@@ -49,7 +50,7 @@ namespace BtlGame.Core
             }
             long cost = ultimate ? SkillRules.EngineerUltimateCost(tileId, property.Level.Value) : 0;
             EconomyRules.AllocateUpgradeInvestment(cost, property.Level.Value, target, State.Decisions.InvestmentTieBreak);
-            if (player.Cash < cost) throw new InvalidOperationException("Không đủ tiền nâng Khách sạn bằng Ultimate.");
+            if (player.Cash < cost) throw new InvalidOperationException("Không đủ tiền nâng Khách sạn bằng tuyệt kỹ.");
             return cost;
         }
 
@@ -77,23 +78,23 @@ namespace BtlGame.Core
                 return;
             }
             EnsureActiveActionWindow(player.Id);
-            if (!player.IsActiveReady) throw new InvalidOperationException("Kỹ năng còn cooldown.");
+            if (!player.IsActiveReady) throw new InvalidOperationException("Kỹ năng đang hồi.");
             switch (player.Role)
             {
                 case RoleId.Investor:
                     if (HasPurchaseCoupon(player.Id))
                     {
                         if (!State.Decisions.ReplaceUnusedInvestorCoupon.HasValue)
-                            throw new InvalidOperationException("Q16: coupon cũ chưa dùng.");
+                            throw new InvalidOperationException("Q16: phiếu giảm giá cũ chưa dùng.");
                         if (!State.Decisions.ReplaceUnusedInvestorCoupon.Value)
-                            throw new InvalidOperationException("Cần dùng coupon hiện có trước.");
+                            throw new InvalidOperationException("Cần dùng phiếu giảm giá hiện có trước.");
                     }
                     ConsumePurchaseCoupon(player.Id);
                     State.AddEffect(new TurnEffectState(_nextEffectId++, EffectKind.PurchaseDiscount,
                         player.Id, player.Id, null, 1500, null, null));
                     break;
                 case RoleId.Entrepreneur:
-                    if (HasEffect(EffectKind.RentBonus, player.Id)) throw new InvalidOperationException("Buff thuê vẫn còn.");
+                    if (HasEffect(EffectKind.RentBonus, player.Id)) throw new InvalidOperationException("Hiệu ứng tăng thuê vẫn còn.");
                     AddSourceTurnDurationEffect(player.Id, EffectKind.RentBonus, 2, modifierBasisPoints: 3000);
                     break;
                 case RoleId.Engineer:
@@ -103,7 +104,7 @@ namespace BtlGame.Core
                     IssueBankerLoan(player.Id, cooldown);
                     return;
                 default:
-                    throw new InvalidOperationException("Active này cần cửa sổ riêng.");
+                    throw new InvalidOperationException("Kỹ năng chủ động này cần cửa sổ riêng.");
             }
             CommitActiveCooldown(player, cooldown);
             State.Revision++;
@@ -112,7 +113,7 @@ namespace BtlGame.Core
         private void ExecuteUltimate(PlayerState player, int? tileId)
         {
             EnsureActiveActionWindow(player.Id);
-            if (player.UltimateUsed) throw new InvalidOperationException("Ultimate đã dùng.");
+            if (player.UltimateUsed) throw new InvalidOperationException("Tuyệt kỹ đã dùng.");
             switch (player.Role)
             {
                 case RoleId.Investor:
@@ -131,7 +132,7 @@ namespace BtlGame.Core
                     player.Cash = checked(player.Cash + 200000);
                     break;
                 default:
-                    throw new InvalidOperationException("Ultimate này cần quyền gieo và cửa sổ riêng.");
+                    throw new InvalidOperationException("Tuyệt kỹ này cần quyền gieo và cửa sổ riêng.");
             }
             player.UltimateUsed = true;
             State.Revision++;

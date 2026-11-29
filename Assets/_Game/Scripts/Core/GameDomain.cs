@@ -3,88 +3,7 @@ using System.Collections.Generic;
 
 namespace BtlGame.Core
 {
-    public enum TileKind { Start, City, Beach, Jail, EventCard, Festival, Teleport, Tax }
-    public enum CountryId { Vietnam, Japan, Korea, France, Italy, Usa, UnitedKingdom, Australia }
-    public enum PropertyLevel { Stake = 1, House1, House2, House3, Hotel }
-    public enum PlayerStatus { Active, Bankrupt }
-    public enum ControllerKind { Human, AI }
-    public enum MatchStatus { Running, Finished }
-    public enum TurnPhase { AwaitingRoll, ResolvingLanding, EndTurn, AwaitingJailChoice, AwaitingObligation, AwaitingRuleDecision, Finished, AwaitingRollConfirmation, Moving }
-    public enum MatchDuration { Minutes30, Minutes45, Minutes60, Unlimited }
-    public enum ObligationKind { Rent, TaxTile, TaxCard, Gift, BankerDebt, ForcedJailReleaseFee, OtherMandatory }
-    public enum ObligationStatus { AwaitingPayment, Settled, Defaulted, Cancelled }
-    public enum EffectKind { RentDouble, RentBonus, TemporaryFestival, PowerOutage, PurchaseDiscount, PaymentImmunity, CancelRent }
-    public enum WinReason { ThreeCountries, FourBeaches, LastSolventPlayer, TimeCash, TimePropertyValue, TimeShared }
-
-    public sealed class TileDefinition
-    {
-        public int Id { get; }
-        public TileKind Kind { get; }
-        public string Name { get; }
-        public CountryId? Country { get; }
-        public long ReferencePrice { get; }
-        public long BeachPrice { get; }
-
-        public TileDefinition(int id, TileKind kind, string name, CountryId? country = null,
-            long referencePrice = 0, long beachPrice = 0)
-        {
-            Id = id;
-            Kind = kind;
-            Name = name;
-            Country = country;
-            ReferencePrice = referencePrice;
-            BeachPrice = beachPrice;
-        }
-    }
-
-    public static class BoardCatalog
-    {
-        private static readonly TileDefinition[] Definitions =
-        {
-            new TileDefinition(0, TileKind.Start, "Xuất phát"),
-            new TileDefinition(1, TileKind.City, "Hà Nội", CountryId.Vietnam, 100_000),
-            new TileDefinition(2, TileKind.City, "Đà Nẵng", CountryId.Vietnam, 120_000),
-            new TileDefinition(3, TileKind.City, "TP. Hồ Chí Minh", CountryId.Vietnam, 140_000),
-            new TileDefinition(4, TileKind.Beach, "Bãi biển", beachPrice: 100_000),
-            new TileDefinition(5, TileKind.City, "Kyoto", CountryId.Japan, 160_000),
-            new TileDefinition(6, TileKind.City, "Osaka", CountryId.Japan, 180_000),
-            new TileDefinition(7, TileKind.City, "Tokyo", CountryId.Japan, 200_000),
-            new TileDefinition(8, TileKind.Jail, "Nhà tù"),
-            new TileDefinition(9, TileKind.City, "Incheon", CountryId.Korea, 230_000),
-            new TileDefinition(10, TileKind.City, "Busan", CountryId.Korea, 260_000),
-            new TileDefinition(11, TileKind.City, "Seoul", CountryId.Korea, 290_000),
-            new TileDefinition(12, TileKind.EventCard, "Thẻ sự kiện"),
-            new TileDefinition(13, TileKind.City, "Lyon", CountryId.France, 330_000),
-            new TileDefinition(14, TileKind.Beach, "Bãi biển", beachPrice: 130_000),
-            new TileDefinition(15, TileKind.City, "Paris", CountryId.France, 370_000),
-            new TileDefinition(16, TileKind.Festival, "Tổ chức sự kiện"),
-            new TileDefinition(17, TileKind.City, "Milan", CountryId.Italy, 410_000),
-            new TileDefinition(18, TileKind.Beach, "Bãi biển", beachPrice: 160_000),
-            new TileDefinition(19, TileKind.City, "Rome", CountryId.Italy, 450_000),
-            new TileDefinition(20, TileKind.EventCard, "Thẻ sự kiện"),
-            new TileDefinition(21, TileKind.City, "Chicago", CountryId.Usa, 500_000),
-            new TileDefinition(22, TileKind.City, "Los Angeles", CountryId.Usa, 550_000),
-            new TileDefinition(23, TileKind.City, "New York", CountryId.Usa, 600_000),
-            new TileDefinition(24, TileKind.Teleport, "Dịch chuyển"),
-            new TileDefinition(25, TileKind.Beach, "Bãi biển", beachPrice: 190_000),
-            new TileDefinition(26, TileKind.City, "Manchester", CountryId.UnitedKingdom, 650_000),
-            new TileDefinition(27, TileKind.City, "London", CountryId.UnitedKingdom, 700_000),
-            new TileDefinition(28, TileKind.EventCard, "Thẻ sự kiện"),
-            new TileDefinition(29, TileKind.City, "Melbourne", CountryId.Australia, 750_000),
-            new TileDefinition(30, TileKind.Tax, "Thuế"),
-            new TileDefinition(31, TileKind.City, "Sydney", CountryId.Australia, 800_000)
-        };
-
-        private static readonly IReadOnlyList<TileDefinition> ReadOnlyDefinitions = Array.AsReadOnly(Definitions);
-        public static IReadOnlyList<TileDefinition> Tiles => ReadOnlyDefinitions;
-        public static TileDefinition Get(int tileId)
-        {
-            if (tileId < 0 || tileId >= Definitions.Length)
-                throw new ArgumentOutOfRangeException(nameof(tileId));
-            return Definitions[tileId];
-        }
-    }
-
+    /// <summary>Trạng thái một người chơi: tiền, vị trí, tù, thẻ giữ, hồi chiêu, khoản vay.</summary>
     public sealed class PlayerState
     {
         private readonly HashSet<int> _heldCards = new HashSet<int>();
@@ -132,6 +51,7 @@ namespace BtlGame.Core
         public bool IsActiveReady => CompletedPersonalTurns >= ActiveReadyAfterCompletedTurns;
     }
 
+    /// <summary>Trạng thái một thành phố hoặc bãi biển: chủ, cấp, vốn thực đã bỏ ra theo từng bậc.</summary>
     public sealed class PropertyState
     {
         private readonly long[] _investedByLevel = new long[5];
@@ -162,6 +82,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Một khoản bắt buộc phải trả (thuê, thuế, phạt, quà, nợ).</summary>
     public sealed class MandatoryObligation
     {
         public long Id { get; }
@@ -188,6 +109,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Kết quả thẻ phá hoại: bị chặn hay không, tiền hoàn.</summary>
     public sealed class PropertyAttackResult
     {
         public bool ProtectionConsumed { get; }
@@ -199,6 +121,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Hiệu ứng có thời hạn (tăng thuê, cúp điện, phiếu giảm giá...).</summary>
     public sealed class TurnEffectState
     {
         public long Id { get; }
@@ -228,6 +151,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Toàn bộ trạng thái của một trận - nguồn sự thật duy nhất.</summary>
     public sealed class GameState
     {
         private readonly List<PlayerState> _players;
@@ -303,6 +227,7 @@ namespace BtlGame.Core
         public bool TeleportUsedInCurrentChain { get; internal set; }
         public bool DecisionAllowsSkills { get; internal set; }
         public long CardDrawOrdinal { get; internal set; }
+        public int? LastDrawnCardId { get; internal set; }
         public int? PendingCardId { get; internal set; }
         private readonly HashSet<int> _cardProcessedPlayerIds = new HashSet<int>();
         public IReadOnlyCollection<int> CardProcessedPlayerIds => new List<int>(_cardProcessedPlayerIds).AsReadOnly();

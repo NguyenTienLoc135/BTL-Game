@@ -24,6 +24,19 @@ namespace BtlGame.AI
             _policy = policy ?? new HeuristicAi();
         }
 
+        /// <summary>Lựa chọn mà <see cref="Step"/> sẽ thực hiện ở trạng thái hiện tại (chỉ đọc), để hiển thị trước cho người chơi.</summary>
+        public LegalAction Peek()
+        {
+            GameSnapshot snapshot = _core.QuerySnapshot(PlayerId);
+            var legalActions = _core.QueryLegalActions(PlayerId);
+            GameCommand command = _policy.Choose(snapshot, PlayerId, legalActions);
+            if (command == null) return null;
+            foreach (LegalAction action in legalActions)
+                if (action.Kind == command.Kind && action.TargetTileId == command.TargetTileId &&
+                    action.ChoiceId == command.ChoiceId && action.TargetPlayerId == command.TargetPlayerId) return action;
+            return null;
+        }
+
         public ActionResult Step()
         {
             GameSnapshot snapshot = _core.QuerySnapshot(PlayerId);

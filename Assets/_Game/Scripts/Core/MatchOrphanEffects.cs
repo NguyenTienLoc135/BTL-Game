@@ -2,6 +2,7 @@ using System;
 
 namespace BtlGame.Core
 {
+    /// <summary>Hiệu ứng của người đã phá sản (tính tiếp theo vòng chung).</summary>
     public sealed partial class MatchCoordinator
     {
         private void RebaseEffectsAfterSourceBankruptcy(int playerId)

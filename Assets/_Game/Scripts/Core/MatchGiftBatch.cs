@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace BtlGame.Core
 {
+    /// <summary>Thẻ 10 Quà từ đối thủ: mọi đối thủ cùng trả một lúc.</summary>
     public sealed partial class MatchCoordinator
     {
         private void BeginOpponentGiftBatch()

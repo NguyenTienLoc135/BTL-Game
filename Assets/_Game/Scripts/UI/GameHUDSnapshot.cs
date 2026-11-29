@@ -9,17 +9,12 @@ namespace BTLGame.UI
         public long Revision { get; }
         public string PlayerName { get; }
         public long Cash { get; }
-        public string TurnLabel { get; }
-        public string DiceLabel { get; }
-        public string ClockLabel { get; }
-        public IReadOnlyList<string> PropertyLines { get; }
-        public IReadOnlyList<string> StatusLines { get; }
         public bool CanRoll { get; }
         public bool CanUseActiveSkill { get; }
         public bool CanSell { get; }
 
-        // Dữ liệu có cấu trúc cho HUD mới (danh sách người chơi, đồng hồ, vòng, xúc xắc). Host điền qua WithDetails;
-        // HUD cũ (TMP) bỏ qua. Tất cả chỉ là bản chụp để hiển thị, không phải nguồn trạng thái.
+        // Dữ liệu có cấu trúc cho HUD mới (danh sách người chơi, đồng hồ, vòng, xúc xắc). Host điền qua WithDetails.
+        // Tất cả chỉ là bản chụp để hiển thị, không phải nguồn trạng thái.
         public IReadOnlyList<HudPlayerInfo> Players { get; private set; } = new HudPlayerInfo[0];
         public int CurrentPlayerId { get; private set; } = -1;
         public long Round { get; private set; } = 1;
@@ -35,6 +30,24 @@ namespace BTLGame.UI
 
         /// <summary>Các ô đang có chủ (chỉ đọc) — dùng để hiển thị hiệu ứng độc quyền, không tính luật.</summary>
         public IReadOnlyList<HudProperty> Properties { get; private set; } = new HudProperty[0];
+
+        /// <summary>Chi tiết cho màn "Thẻ & trạng thái" (null nếu host không cung cấp).</summary>
+        public HudStatusDetail StatusDetail { get; private set; }
+
+        /// <summary>Mọi bất động sản đang có chủ, cho màn "Tài sản".</summary>
+        public IReadOnlyList<HudAsset> Assets { get; private set; } = new HudAsset[0];
+
+        public GameHUDSnapshot WithAssets(IReadOnlyList<HudAsset> assets)
+        {
+            Assets = assets ?? new HudAsset[0];
+            return this;
+        }
+
+        public GameHUDSnapshot WithStatus(HudStatusDetail detail)
+        {
+            StatusDetail = detail;
+            return this;
+        }
 
         public GameHUDSnapshot WithDetails(IReadOnlyList<HudPlayerInfo> players, int currentPlayerId, long round,
             long? clockSeconds, int? die1, int? die2, bool matchFinished, IReadOnlyList<HudProperty> properties = null, int? diceRollerId = null)
@@ -52,19 +65,12 @@ namespace BTLGame.UI
         }
 
         public GameHUDSnapshot(int actorId, long revision, string playerName, long cash,
-            string turnLabel, string diceLabel, string clockLabel,
-            IReadOnlyList<string> propertyLines, IReadOnlyList<string> statusLines,
             bool canRoll, bool canUseActiveSkill, bool canSell)
         {
             ActorId = actorId;
             Revision = revision;
             PlayerName = playerName ?? string.Empty;
             Cash = cash;
-            TurnLabel = turnLabel ?? string.Empty;
-            DiceLabel = diceLabel ?? string.Empty;
-            ClockLabel = clockLabel ?? string.Empty;
-            PropertyLines = propertyLines ?? new string[0];
-            StatusLines = statusLines ?? new string[0];
             CanRoll = canRoll;
             CanUseActiveSkill = canUseActiveSkill;
             CanSell = canSell;
@@ -105,8 +111,32 @@ namespace BTLGame.UI
         }
     }
 
-    public enum GameplayUiActionKind { Roll, UseActiveSkill, OpenSellSelection }
+    /// <summary>Một bất động sản đang sở hữu. Level: 1 Cọc … 5 Khách sạn (0 với bãi biển); Country theo CountryId (-1 nếu không có).</summary>
+    public readonly struct HudAsset
+    {
+        public int TileId { get; }
+        public int OwnerId { get; }
+        public string Name { get; }
+        public bool IsBeach { get; }
+        public int Level { get; }
+        public int Country { get; }
+        public long Price { get; }
 
+        public HudAsset(int tileId, int ownerId, string name, bool isBeach, int level, int country, long price)
+        {
+            TileId = tileId;
+            OwnerId = ownerId;
+            Name = name ?? string.Empty;
+            IsBeach = isBeach;
+            Level = level;
+            Country = country;
+            Price = price;
+        }
+    }
+
+    public enum GameplayUiActionKind { Roll, UseActiveSkill, OpenSellSelection, UseHeldCard }
+
+    /// <summary>Nút người chơi bấm trên HUD.</summary>
     public readonly struct GameplayUiAction
     {
         public GameplayUiActionKind Kind { get; }

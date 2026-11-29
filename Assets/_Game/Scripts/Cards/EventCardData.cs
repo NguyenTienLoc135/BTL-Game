@@ -38,6 +38,7 @@ namespace BTLGame.Cards
         ChooseGiftRecipient
     }
 
+    /// <summary>Dữ liệu một thẻ: mã, tên, mô tả, loại hành động, có giữ lại được không.</summary>
     [CreateAssetMenu(fileName = "EventCard_", menuName = "BTL Game/Cards/Event Card")]
     public sealed class EventCardData : ScriptableObject
     {

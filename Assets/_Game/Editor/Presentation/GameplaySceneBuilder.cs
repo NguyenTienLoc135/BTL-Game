@@ -78,6 +78,7 @@ namespace BTLGame.EditorTools
             SetBank(so, "_jail", SceneKit.JailSfx);
             SetBank(so, "_skill", SceneKit.SkillSfx);
             SetBank(so, "_bankrupt", SceneKit.BankruptSfx);
+            so.FindProperty("_picker").objectReferenceValue = Object.FindFirstObjectByType<TeleportPicker>(FindObjectsInactive.Include);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -131,7 +132,7 @@ namespace BTLGame.EditorTools
             var hc = hudGo.transform;
 
             // --- Danh sách người chơi (trái trên)
-            string[] names = { "Bạn", "Bot 1", "Bot 2", "Bot 3" };
+            string[] names = { "Bạn", "Máy 1", "Máy 2", "Máy 3" };
             var rows = new List<RowRefs>();
             for (int i = 0; i < 4; i++)
             {
@@ -146,7 +147,7 @@ namespace BTLGame.EditorTools
             var assets = SideButton(hc, "Btn_Assets", Icon("structure_house"), "Tài sản", new Vector2(880f, 270f));
             var cards = SideButton(hc, "Btn_Cards", Icon("cards_fan"), "Thẻ", new Vector2(880f, 155f));
             var skills = SideButton(hc, "Btn_Skills", Icon("sword"), "Kỹ năng", new Vector2(880f, 40f));
-            var menu = SideButton(hc, "Btn_Menu", null, "Menu", new Vector2(880f, -75f));
+            var menu = SideButton(hc, "Btn_Menu", null, "Tạm dừng", new Vector2(880f, -75f));
             AddMenuBars(menu.transform);
 
             // --- Xúc xắc + nút Xúc xắc (dưới giữa)
@@ -169,13 +170,16 @@ namespace BTLGame.EditorTools
             var pause = Popup(c, "Popup_Pause", "Tạm dừng", new Vector2(900f, 620f));
             var resume = PrimaryButton(pause.Inner, "Btn_Resume", "Tiếp tục", new Vector2(0f, 120f), new Vector2(520f, 104f), 40);
             var settingsBtn = SecondaryButton(pause.Inner, "Btn_Settings", "Cài đặt", new Vector2(0f, 0f), new Vector2(520f, 92f), 34, IconGear);
-            var toMenu = SecondaryButton(pause.Inner, "Btn_MainMenu", "Về menu chính", new Vector2(0f, -115f), new Vector2(520f, 92f), 34, Icon("structure_house"));
+            var toMenu = SecondaryButton(pause.Inner, "Btn_MainMenu", "Về màn hình chính", new Vector2(0f, -115f), new Vector2(520f, 92f), 34, Icon("structure_house"));
             var settings = SettingsPanelBuilder.Build(c);
 
             // --- Popup quyết định (không đóng bằng X/nền; chỉ đóng khi Core xử lý xong) + Tài sản + Thẻ & trạng thái
             var decisionView = BuildDecisionPopup(c);
-            var assetsView = BuildInfoPopup(c, "Popup_Assets", "Tài sản", true);
-            var statusView = BuildInfoPopup(c, "Popup_Status", "Thẻ & trạng thái", false);
+            var assetsView = AssetsPanelBuilder.Build(c);
+            var statusView = StatusPanelBuilder.Build(c);
+            SkillPanelBuilder.Build(c);
+            var eventCardView = EventCardPopupBuilder.Build(c);
+            LiquidationPanelBuilder.Build(c);
             MatchResultScreenBuilder.Build(c);
 
             // --- Gắn field cho HUD
@@ -217,8 +221,9 @@ namespace BTLGame.EditorTools
             var uso = new SerializedObject(gameplayUi);
             uso.FindProperty("_hud").objectReferenceValue = hud;
             uso.FindProperty("_decision").objectReferenceValue = decisionView;
-            uso.FindProperty("_assets").objectReferenceValue = assetsView;
-            uso.FindProperty("_status").objectReferenceValue = statusView;
+            uso.FindProperty("_assetsPanel").objectReferenceValue = assetsView;
+            uso.FindProperty("_statusPanel").objectReferenceValue = statusView;
+            uso.FindProperty("_cardPanel").objectReferenceValue = eventCardView;
             uso.FindProperty("_cardCatalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EventCardCatalog>("Assets/_Game/Data/Cards/EventCardCatalog.asset");
             uso.ApplyModifiedPropertiesWithoutUndo();
 
@@ -253,6 +258,14 @@ namespace BTLGame.EditorTools
         private const int MaxDecisionOptions = 24;
 
         /// <summary>Popup quyết định: tiêu đề + nội dung + danh sách lựa chọn cuộn được (tối đa 24, đủ cho danh sách tài sản khi thanh lý).</summary>
+        private static void Shrink(Text text, int min, int max)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = min;
+            text.resizeTextMaxSize = max;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
         /// <summary>Dải nhỏ phía trên cho chế độ chọn ô dịch chuyển (không che bàn cờ) + TeleportPicker.</summary>
         private static void BuildTeleportPicker(Transform canvas)
         {
@@ -274,6 +287,28 @@ namespace BTLGame.EditorTools
             so.FindProperty("_message").objectReferenceValue = message;
             so.FindProperty("_skipButton").objectReferenceValue = skip;
             so.FindProperty("_otherButton").objectReferenceValue = other;
+
+            // "Lá thẻ" cho thẻ gây hại: cho biết vừa rút thẻ gì, gọn trong thảm cỏ giữa bàn nên không che ô nào.
+            var card = NewImage("CardPickerPanel", canvas, BtnBlue, NavyDeep, new Vector2(0f, 40f), new Vector2(760f, 270f));
+            var face = NewImage("CardFace", card.transform, BtnGrey, Cream, new Vector2(-285f, 4f), new Vector2(150f, 220f));
+            face.raycastTarget = false;
+            var cardIcon = NewImage("CardIcon", face.transform, Icon("cards_fan"), NavyDeep, new Vector2(0f, 6f), new Vector2(110f, 110f));
+            cardIcon.raycastTarget = false;
+            var cardTitle = NewText("CardTitle", card.transform, string.Empty, Black, 32, Gold, TextAnchor.MiddleLeft, new Vector2(80f, 90f), new Vector2(530f, 50f));
+            Shrink(cardTitle, 18, 32);
+            var cardText = NewText("CardText", card.transform, string.Empty, Regular, 24, Color.white, TextAnchor.UpperLeft, new Vector2(80f, 14f), new Vector2(530f, 90f));
+            Shrink(cardText, 15, 24);
+            var cardHint = NewText("CardHint", card.transform, string.Empty, Bold, 24, new Color(0.7f, 0.95f, 1f), TextAnchor.MiddleLeft, new Vector2(80f, -62f), new Vector2(530f, 60f));
+            Shrink(cardHint, 15, 24);
+            var cardOther = SecondaryButton(card.transform, "Btn_CardOther", "Hành động khác", new Vector2(200f, -108f), new Vector2(280f, 54f), 22);
+
+            so.FindProperty("_cardPanel").objectReferenceValue = card.gameObject;
+            so.FindProperty("_cardTitle").objectReferenceValue = cardTitle;
+            so.FindProperty("_cardText").objectReferenceValue = cardText;
+            so.FindProperty("_cardHint").objectReferenceValue = cardHint;
+            so.FindProperty("_cardOtherButton").objectReferenceValue = cardOther;
+            so.FindProperty("_cardCatalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EventCardCatalog>("Assets/_Game/Data/Cards/EventCardCatalog.asset");
+            card.gameObject.SetActive(false);
             so.ApplyModifiedPropertiesWithoutUndo();
             banner.gameObject.SetActive(false);
         }
@@ -336,12 +371,24 @@ namespace BTLGame.EditorTools
                 b.gameObject.SetActive(false);
             }
 
+            // Nút X chỉ hiện khi prompt cho phép tạm ẩn (màn ở tù): ẩn để xem bàn cờ/kỹ năng rồi mở lại từ HUD.
+            var frame = inner.parent;
+            var closeImg = NewImage("Btn_Minimize", frame, RoundRed, Color.white, new Vector2(500f, 440f), new Vector2(92f, 92f));
+            var minimize = closeImg.gameObject.AddComponent<Button>();
+            minimize.targetGraphic = closeImg;
+            StyleButton(minimize);
+            var cross = NewImage("Cross", closeImg.transform, IconCross, Color.white, new Vector2(0f, 4f), new Vector2(46f, 46f));
+            cross.raycastTarget = false;
+            AddShadow(cross.gameObject);
+            closeImg.gameObject.SetActive(false);
+
             var view = parts.Root.AddComponent<DecisionPopupView>();
             var so = new SerializedObject(view);
             so.FindProperty("_popup").objectReferenceValue = parts.Popup;
             so.FindProperty("_title").objectReferenceValue = parts.TitleText;
             so.FindProperty("_message").objectReferenceValue = message;
             so.FindProperty("_scroll").objectReferenceValue = scroll;
+            so.FindProperty("_minimizeButton").objectReferenceValue = minimize;
             var bp = so.FindProperty("_optionButtons");
             var lp = so.FindProperty("_optionLabels");
             bp.arraySize = MaxDecisionOptions;
@@ -357,28 +404,6 @@ namespace BTLGame.EditorTools
         }
 
         /// <summary>Popup chỉ đọc (Tài sản / Thẻ & trạng thái); popup Tài sản có thêm nút "Bán tài sản".</summary>
-        private static InfoPopupView BuildInfoPopup(Transform canvas, string name, string title, bool withAction)
-        {
-            var parts = Popup(canvas, name, title, new Vector2(1000f, 780f));
-            var inner = parts.Inner;
-            var body = NewText("Body", inner, string.Empty, Regular, 30, TextDark, TextAnchor.UpperLeft,
-                new Vector2(0f, withAction ? 40f : 0f), new Vector2(860f, withAction ? 520f : 600f));
-            body.resizeTextForBestFit = true;
-            body.resizeTextMinSize = 16;
-            body.resizeTextMaxSize = 30;
-            body.verticalOverflow = VerticalWrapMode.Truncate;
-
-            Button action = withAction ? SecondaryButton(inner, "Btn_Sell", "Bán tài sản", new Vector2(0f, -290f), new Vector2(420f, 84f), 32) : null;
-
-            var view = parts.Root.AddComponent<InfoPopupView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("_popup").objectReferenceValue = parts.Popup;
-            so.FindProperty("_body").objectReferenceValue = body;
-            so.FindProperty("_actionButton").objectReferenceValue = action;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return view;
-        }
-
         private sealed class RowRefs
         {
             public GameObject Root, Crown, Highlight;

@@ -5,6 +5,7 @@ using BtlGame.Core;
 
 namespace BtlGame.Properties
 {
+    /// <summary>Phân số tiền: tính bằng số nguyên, chỉ làm tròn xuống ở kết quả cuối.</summary>
     public readonly struct MoneyFraction
     {
         public long Numerator { get; }
@@ -23,6 +24,7 @@ namespace BtlGame.Properties
         }
     }
 
+    /// <summary>Báo giá tiền thuê: thuê gốc, % cộng trừ, có nhân đôi không, số cuối cùng.</summary>
     public sealed class RentQuote
     {
         public long BaseRent { get; }
@@ -38,6 +40,7 @@ namespace BtlGame.Properties
         }
     }
 
+    /// <summary>Công thức kinh tế: giá niêm yết, tiền thuê, thuế, bán lại, phân bổ vốn.</summary>
     public static class EconomyRules
     {
         private static readonly int[] PriceNumerators = { 2, 3, 4, 5, 6 };

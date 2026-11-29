@@ -74,6 +74,7 @@ namespace BTLGame.EditorTools
             tilesRoot.SetParent(root, false);
             var tileViews = BuildTiles(tilesRoot, root);
             BuildCenter(root);
+            BuildTitle(tilesRoot.parent.Find("Labels"));
             BuildSurroundings(root);
             var tokens = BuildTokens(root);
 
@@ -104,9 +105,81 @@ namespace BTLGame.EditorTools
                 go.transform.SetParent(root, false);
                 go.transform.localScale = Vector3.one * 2.5f;
                 result[i] = go.GetComponent<PlayerTokenView>();
+                AddRoleCharacters(go, result[i]);
             }
 
+            EqualizeCharacters(result);
             return result;
+        }
+
+        // Mỗi nghề một hình riêng (Kenney MiniCharacters), đúng thứ tự RoleId.
+        private static readonly string[] RoleCharacters =
+        {
+            "female-c",   // Nhà Đầu Tư: sang trọng, đeo vòng cổ
+            "male-d",     // Doanh Nhân: vest đen, cà vạt đỏ
+            "male-e",     // Kỹ Sư: kính, đồ bảo hộ
+            "female-d",   // Luật Sư: vest công sở
+            "male-a",     // Banker: kính, áo xanh màu tiền
+            "female-f"    // Nhà Chiến Lược: áo khoác tối
+        };
+
+        /// <summary>Thay hình có sẵn của prefab bằng 6 hình theo nghề (ẩn sẵn trừ hình đầu). Vòng màu ghế dưới chân giữ nguyên.</summary>
+        private static void AddRoleCharacters(GameObject tokenObject, PlayerTokenView token)
+        {
+            PrefabUtility.UnpackPrefabInstance(tokenObject, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+            Transform visual = tokenObject.transform.Find("VisualRoot");
+            Transform original = visual.GetChild(0);
+            Vector3 position = original.localPosition;
+            Quaternion rotation = original.localRotation;
+            Vector3 scale = original.localScale;
+            while (visual.childCount > 0) Object.DestroyImmediate(visual.GetChild(0).gameObject);
+
+            var so = new SerializedObject(token);
+            var models = so.FindProperty("_roleModels");
+            models.arraySize = RoleCharacters.Length;
+            for (int i = 0; i < RoleCharacters.Length; i++)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/ThirdParty/Kenney/MiniCharacters/Models/FBX/character-" + RoleCharacters[i] + ".fbx");
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, visual);
+                model.name = "Role" + (i + 1) + "_" + RoleCharacters[i];
+                model.transform.localPosition = position;
+                model.transform.localRotation = rotation;
+                model.transform.localScale = scale;
+                models.GetArrayElementAtIndex(i).objectReferenceValue = model;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Đưa mọi hình về cùng chiều cao (bằng hình cao nhất, đã tính của prefab cũ), chân chạm cùng một mặt.</summary>
+        private static void EqualizeCharacters(PlayerTokenView[] tokens)
+        {
+            var models = new List<Transform>();
+            foreach (PlayerTokenView token in tokens)
+                foreach (Transform model in token.transform.Find("VisualRoot")) models.Add(model);
+
+            float tallest = 0f;
+            foreach (Transform model in models) tallest = Mathf.Max(tallest, ModelBounds(model).size.y);
+            foreach (Transform model in models)
+            {
+                Bounds before = ModelBounds(model);
+                if (before.size.y <= 0f) continue;
+                model.localScale *= tallest / before.size.y;
+                Bounds after = ModelBounds(model);
+                model.position += Vector3.up * (model.parent.position.y - after.min.y);
+            }
+
+            foreach (PlayerTokenView token in tokens) token.SetRole(1);
+        }
+
+        private static Bounds ModelBounds(Transform model)
+        {
+            Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return new Bounds();
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
         }
 
         // ------------------------------------------------------------ vị trí 32 ô
@@ -199,15 +272,17 @@ namespace BTLGame.EditorTools
                     AddCornerProp(tileGo.transform, tile.Type);
                 }
 
-                // Chủ sở hữu (thành phố/bãi biển): thanh màu mỏng ở mép ngoài ô, ẩn cho tới khi có chủ (BoardTileView.SetOwner).
+                // Chủ sở hữu (thành phố/bãi biển): thanh màu mỏng ở mép ô, ẩn cho tới khi có chủ (BoardTileView.SetOwner).
                 Renderer owner = null;
                 Transform[] stages = new Transform[5];
                 if (tile.Type == T.City || tile.Type == T.Beach)
                 {
                     bool horizontal = Mathf.Abs(inward.y) > 0.5f;
                     var markerSize = horizontal ? new Vector3(size.x - 0.3f, 0.1f, 0.16f) : new Vector3(0.16f, 0.1f, size.y - 0.3f);
+                    // Thanh màu chủ nằm dưới chân dòng giá: hàng dưới là mép ngoài, ba cạnh còn lại là mép trong (phía giữa bàn).
+                    Vector3 footDirection = inward.y > 0.5f ? -inward3 : inward3;
                     var markerGo = SceneKit.Primitive(PrimitiveType.Cube, "OwnerMarker", tileGo.transform,
-                        -inward3 * (Depth / 2f - 0.14f) + new Vector3(0f, SlabHeight + 0.05f, 0f), markerSize, SceneKit.Mat("OwnerMarker", Color.white));
+                        footDirection * (Depth / 2f - 0.14f) + new Vector3(0f, SlabHeight + 0.05f, 0f), markerSize, SceneKit.Mat("OwnerMarker", Color.white));
                     owner = markerGo.GetComponent<Renderer>();
                     markerGo.SetActive(false);
                 }
@@ -220,7 +295,8 @@ namespace BTLGame.EditorTools
                     for (int k = 0; k < 5; k++)
                     {
                         var holder = SceneKit.Spawn(BuildingDir + "Building_" + names[k] + ".prefab", tileGo.transform,
-                            tileGo.transform.position + inward3 * 0.8f + new Vector3(0f, SlabHeight, 0f), heights[k], 0f);
+                            tileGo.transform.position + StructureOffset(inward) + new Vector3(0f, SlabHeight, 0f),
+                            heights[k], StructureYaw(inward));
                         if (holder != null)
                         {
                             stages[k] = holder.transform;
@@ -249,7 +325,8 @@ namespace BTLGame.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 views[id] = view;
 
-                AddTileLabel(canvasGo.transform, tile, c, size, inward);
+                AddTileLabel(canvasGo.transform, view, tile, c, size, inward);
+                if (tile.Type == T.City || tile.Type == T.Beach) AddRentBadge(canvasGo.transform, view, c, inward);
             }
 
             return views;
@@ -265,7 +342,8 @@ namespace BTLGame.EditorTools
         {
             var hut = new GameObject("BeachHut").transform;
             hut.SetParent(tile, false);
-            hut.localPosition = inward * 0.8f + new Vector3(0f, SlabHeight, 0f);
+            hut.localPosition = StructureOffset(new Vector2(inward.x, inward.z)) + new Vector3(0f, SlabHeight, 0f);
+            hut.localRotation = Quaternion.Euler(0f, StructureYaw(new Vector2(inward.x, inward.z)), 0f);
 
             var wood = SceneKit.Mat("Hut_Wood", new Color(0.62f, 0.42f, 0.22f));
             var roof = SceneKit.Mat("Hut_Roof", Color.white);
@@ -331,7 +409,26 @@ namespace BTLGame.EditorTools
             return marker.gameObject;
         }
 
-        private static void AddTileLabel(Transform labelCanvas, Tile tile, Vector2 c, Vector2 size, Vector2 inward)
+        // Cách xếp trên ô thành phố/bãi biển: công trình ở phía NGOÀI, rồi tên, rồi giá thuê. Hàng trên/dưới chữ nằm ngang;
+        // cạnh trái/phải chữ xoay 90 độ chạy dọc theo cạnh, chân chữ hướng vào giữa bàn.
+        private static bool IsSideTile(Vector2 inward) => Mathf.Abs(inward.x) > 0.5f;
+
+        private static Vector3 StructureOffset(Vector2 inward)
+            => IsSideTile(inward) ? new Vector3(-inward.x * 0.88f, 0f, 0f) : new Vector3(0f, 0f, 0.8f);
+
+        // Mặt trước (cửa) của công trình quay vào giữa bàn ở hai cạnh bên.
+        private static float StructureYaw(Vector2 inward) => IsSideTile(inward) ? (inward.x > 0f ? -90f : 90f) : 0f;
+
+        private static Vector2 NamePosition(Vector2 center, Vector2 inward)
+            => IsSideTile(inward) ? center + inward * 12f : center + new Vector2(0f, -30f);
+
+        private static Vector2 RentPosition(Vector2 center, Vector2 inward)
+            => IsSideTile(inward) ? center + inward * 78f : center + new Vector2(0f, -78f);
+
+        private static Quaternion TileTextRotation(Vector2 inward)
+            => IsSideTile(inward) ? Quaternion.Euler(0f, 0f, inward.x > 0f ? 90f : -90f) : Quaternion.identity;
+
+        private static void AddTileLabel(Transform labelCanvas, BoardTileView view, Tile tile, Vector2 c, Vector2 size, Vector2 inward)
         {
             Vector2 center = c * 100f;
 
@@ -354,22 +451,36 @@ namespace BTLGame.EditorTools
                     return;
             }
 
-            bool vertical = Mathf.Abs(inward.x) > 0.5f; // ô trái/phải
-            Vector2 textPos;
-            Vector2 textBox;
-            if (vertical)
-            {
-                textPos = center - inward * 28f;
-                textBox = new Vector2(190f, 120f);
-            }
-            else
-            {
-                textPos = center - inward * 30f;
-                textBox = new Vector2(Mathf.Min(size.x * 100f, 200f) - 10f, 120f);
-            }
+            Vector2 textPos = NamePosition(center, inward);
+            Vector2 textBox = IsSideTile(inward) ? new Vector2(190f, 60f) : new Vector2(Mathf.Min(size.x * 100f, 220f) - 10f, 120f);
 
             // Thành phố và bãi biển chỉ có tên (không cờ, không icon).
-            NewLabel(labelCanvas, "Name", tile.Name, Bold, 34, TextDark, textPos, textBox);
+            Text label = NewLabel(labelCanvas, "Name", tile.Name, Bold, 34, TextDark, textPos, textBox);
+            label.rectTransform.localRotation = TileTextRotation(inward);
+        }
+
+        /// <summary>Ô giá thuê nền trắng, đặt ở chỗ không bị công trình che.</summary>
+        private static void AddRentBadge(Transform labelCanvas, BoardTileView view, Vector2 c, Vector2 inward)
+        {
+            Vector2 position = RentPosition(c * 100f, inward);
+
+            var badge = NewImage("Rent", labelCanvas, BtnGrey, Color.white, Vector2.zero, new Vector2(140f, 46f));
+            badge.rectTransform.localPosition = new Vector3(position.x, position.y, 0f);
+            badge.rectTransform.localRotation = TileTextRotation(inward);
+            badge.raycastTarget = false;
+            if (inward.y < -0.5f) badge.rectTransform.localScale = Vector3.one * 1.2f;   // hàng xa camera: phóng to cho dễ đọc
+            var text = NewText("Value", badge.transform, string.Empty, Black, 28, Color.black, TextAnchor.MiddleCenter,
+                new Vector2(0f, 2f), new Vector2(132f, 40f));
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 28;
+            text.raycastTarget = false;
+            badge.gameObject.SetActive(false);
+
+            var so = new SerializedObject(view);
+            so.FindProperty("_rentBadge").objectReferenceValue = badge.gameObject;
+            so.FindProperty("_rentText").objectReferenceValue = text;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ------------------------------------------------------------ mô hình 3D ở bốn góc
@@ -535,64 +646,100 @@ namespace BTLGame.EditorTools
 
         // ------------------------------------------------------------ khu trung tâm + xung quanh
 
+        /// <summary>Giữa bàn: quảng trường tròn quanh đài phun, bốn lối đi, hoa viền quanh và bốn khu phố đối xứng.</summary>
         private static void BuildCenter(Transform root)
         {
             var center = new GameObject("Center").transform;
             center.SetParent(root, false);
+            const float ground = 0.24f;
 
-            SceneKit.Primitive(PrimitiveType.Cube, "Lawn", center, new Vector3(0f, 0.12f, 0f), new Vector3(13.6f, 0.24f, 13.6f), SceneKit.Mat("Lawn", new Color(0.45f, 0.78f, 0.38f)));
+            var grass = SceneKit.Mat("Lawn", new Color(0.45f, 0.78f, 0.38f));
+            var paving = SceneKit.Mat("Paving", new Color(0.93f, 0.87f, 0.72f));
+            var curb = SceneKit.Mat("Stone", new Color(0.85f, 0.83f, 0.78f));
+            SceneKit.Primitive(PrimitiveType.Cube, "Lawn", center, new Vector3(0f, 0.12f, 0f), new Vector3(13.6f, 0.24f, 13.6f), grass);
 
-            // Đài phun nước + quả địa cầu ở giữa.
-            SceneKit.Primitive(PrimitiveType.Cylinder, "FountainBase", center, new Vector3(0f, 0.35f, 0f), new Vector3(4.4f, 0.12f, 4.4f), SceneKit.Mat("Stone", new Color(0.85f, 0.83f, 0.78f)));
-            SceneKit.Primitive(PrimitiveType.Cylinder, "FountainWater", center, new Vector3(0f, 0.45f, 0f), new Vector3(3.6f, 0.06f, 3.6f), SceneKit.Mat("Water", new Color(0.3f, 0.72f, 0.95f), 0.9f));
-            SceneKit.Primitive(PrimitiveType.Cylinder, "Pedestal", center, new Vector3(0f, 0.9f, 0f), new Vector3(1.0f, 0.5f, 1.0f), SceneKit.Mat("Gold", new Color(0.95f, 0.75f, 0.2f), 0.6f));
-            SceneKit.Primitive(PrimitiveType.Sphere, "Globe", center, new Vector3(0f, 2.3f, 0f), new Vector3(2.2f, 2.2f, 2.2f), SceneKit.Mat("Globe", new Color(0.2f, 0.55f, 0.95f), 0.7f));
+            // Bốn lối đi lát đá nối quảng trường ra bốn cạnh bàn.
+            SceneKit.Primitive(PrimitiveType.Cube, "WalkX", center, new Vector3(0f, ground + 0.01f, 0f), new Vector3(13.6f, 0.02f, 1.3f), paving);
+            SceneKit.Primitive(PrimitiveType.Cube, "WalkZ", center, new Vector3(0f, ground + 0.012f, 0f), new Vector3(1.3f, 0.02f, 13.6f), paving);
+            SceneKit.Primitive(PrimitiveType.Cylinder, "Plaza", center, new Vector3(0f, ground + 0.025f, 0f), new Vector3(6.6f, 0.025f, 6.6f), paving);
 
-            // Vài tòa nhà nhỏ ở bốn góc bãi cỏ + cây.
-            // Thấp (1.5) và đặt ở nửa gần camera: camera nhìn chéo từ phía -z nên công trình cao ở nửa xa sẽ che hàng ô phía sau.
-            string[] houses = { "building-b", "building-e", "building-j", "building-l" };
-            Vector2[] pos = { new Vector2(-4.8f, -3.6f), new Vector2(4.8f, -3.6f), new Vector2(-5.0f, 0.4f), new Vector2(5.0f, 0.4f) };
-            for (int i = 0; i < houses.Length; i++)
+            // Đài phun nước + quả địa cầu.
+            SceneKit.Primitive(PrimitiveType.Cylinder, "FountainBase", center, new Vector3(0f, 0.38f, 0f), new Vector3(4.2f, 0.13f, 4.2f), curb);
+            SceneKit.Primitive(PrimitiveType.Cylinder, "FountainWater", center, new Vector3(0f, 0.49f, 0f), new Vector3(3.5f, 0.05f, 3.5f), SceneKit.Mat("Water", new Color(0.3f, 0.72f, 0.95f), 0.9f));
+            SceneKit.Primitive(PrimitiveType.Cylinder, "Pedestal", center, new Vector3(0f, 0.9f, 0f), new Vector3(1.0f, 0.45f, 1.0f), SceneKit.Mat("Gold", new Color(0.95f, 0.75f, 0.2f), 0.6f));
+            SceneKit.Primitive(PrimitiveType.Sphere, "Globe", center, new Vector3(0f, 2.15f, 0f), new Vector3(1.9f, 1.9f, 1.9f), SceneKit.Mat("Globe", new Color(0.2f, 0.55f, 0.95f), 0.7f));
+
+            // Vòng hoa quanh quảng trường (chừa bốn lối đi).
+            var petals = new[]
             {
-                SceneKit.Spawn(SceneKit.Commercial + houses[i] + ".fbx", center, new Vector3(pos[i].x, 0.24f, pos[i].y), 1.5f, i * 90f);
+                SceneKit.Mat("Flower_Red", new Color(0.95f, 0.32f, 0.38f)), SceneKit.Mat("Flower_Yellow", new Color(1f, 0.82f, 0.2f)),
+                SceneKit.Mat("Flower_Pink", new Color(0.95f, 0.55f, 0.85f))
+            };
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i / 48f * Mathf.PI * 2f;
+                var p = new Vector3(Mathf.Cos(a) * 3.6f, ground + 0.12f, Mathf.Sin(a) * 3.6f);
+                if (Mathf.Abs(p.x) < 0.85f || Mathf.Abs(p.z) < 0.85f) continue;
+                SceneKit.Primitive(PrimitiveType.Sphere, "Flower", center, p, Vector3.one * 0.26f, petals[i % 3]);
             }
 
-            for (int i = 0; i < 10; i++)
+            // Bốn khu phố đối xứng. Nhà thấp để không che hàng ô phía xa.
+            string[] houses = { "building-b", "building-e", "building-j", "building-l" };
+            Vector2[] quadrant = { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f) };
+            for (int i = 0; i < 4; i++)
             {
-                float a = (i / 10f) * Mathf.PI * 2f + 0.3f;
-                SceneKit.Spawn(SceneKit.Suburban + (i % 2 == 0 ? "tree-large" : "tree-small") + ".fbx", center,
-                    new Vector3(Mathf.Cos(a) * 3.8f, 0.24f, Mathf.Sin(a) * 3.8f), 1.2f + (i % 3) * 0.2f, i * 31f);
+                Vector2 q = quadrant[i];
+                SceneKit.Spawn(SceneKit.Commercial + houses[i] + ".fbx", center, new Vector3(q.x * 4.6f, ground, q.y * 4.3f), 1.35f, q.y < 0f ? 180f : 0f);
+                SceneKit.Spawn(SceneKit.Suburban + "tree-large.fbx", center, new Vector3(q.x * 6.0f, ground, q.y < 0f ? -5.9f : 4.7f), 1.3f, i * 37f);
+                SceneKit.Spawn(SceneKit.Suburban + "tree-small.fbx", center, new Vector3(q.x * 2.2f, ground, q.y < 0f ? -5.7f : 4.5f), 1.0f, i * 53f);
+                SceneKit.Spawn(SceneKit.Suburban + "tree-small.fbx", center, new Vector3(q.x * 5.9f, ground, q.y * 2.0f), 1.0f, i * 71f);
             }
         }
 
+        /// <summary>Biển tên game in phẳng trên lối đi phía gần camera.</summary>
+        private static void BuildTitle(Transform labelCanvas)
+        {
+            var plate = NewImage("Title", labelCanvas, BtnBlue, new Color(0.35f, 0.4f, 0.85f), Vector2.zero, new Vector2(460f, 120f));
+            plate.rectTransform.localPosition = new Vector3(0f, -520f, 0f);
+            plate.raycastTarget = false;
+            var text = NewText("Text", plate.transform, "CỜ TỶ PHÚ", Black, 62, Gold, TextAnchor.MiddleCenter, new Vector2(0f, 4f), new Vector2(440f, 90f));
+            text.raycastTarget = false;
+        }
+
+        /// <summary>Quanh bàn: viền đá ôm bàn cờ, hai hàng cây hai bên và phía sau, khu nhà dân ở ngoài cùng - tất cả đối xứng.</summary>
         private static void BuildSurroundings(Transform root)
         {
             var env = new GameObject("Surroundings").transform;
             env.SetParent(root, false);
 
             SceneKit.Primitive(PrimitiveType.Cube, "Ground", env, new Vector3(0f, -0.25f, 0f), new Vector3(80f, 0.5f, 60f), SceneKit.Mat("Ground", new Color(0.5f, 0.8f, 0.42f)));
+            SceneKit.Primitive(PrimitiveType.Cube, "Frame", env, new Vector3(0f, 0.02f, 0f), new Vector3(21.6f, 0.08f, 21.6f), SceneKit.Mat("Paving", new Color(0.93f, 0.87f, 0.72f)));
 
-            string[] props =
+            // Hàng cây sát viền bàn: hai bên và phía sau (phía trước để trống cho cụm xúc xắc).
+            for (int i = 0; i < 7; i++)
             {
-                "tree-large", "tree-small", "tree-large", "building-type-a", "tree-small", "building-type-d",
-                "tree-large", "building-type-g", "tree-small", "building-type-k", "tree-large", "building-type-n"
-            };
-            var rng = new System.Random(7);
-            int count = 0;
-            for (int attempt = 0; attempt < 500 && count < 60; attempt++)
-            {
-                float x = (float)(rng.NextDouble() * 60.0 - 30.0);
-                float z = (float)(rng.NextDouble() * 44.0 - 18.0);
-                if (Mathf.Abs(x) < 15f && z > -15f && z < 15f)
-                {
-                    continue; // chừa chỗ cho bàn cờ + sông
-                }
-
-                string prop = props[count % props.Length];
-                bool isTree = prop.StartsWith("tree");
-                SceneKit.Spawn(SceneKit.Suburban + prop + ".fbx", env, new Vector3(x, 0f, z), isTree ? 1.8f + (float)rng.NextDouble() : 2.4f, (float)rng.NextDouble() * 360f);
-                count++;
+                float z = -9f + i * 3f;
+                foreach (float x in new[] { -12.2f, 12.2f })
+                    SceneKit.Spawn(SceneKit.Suburban + (i % 2 == 0 ? "tree-large" : "tree-small") + ".fbx", env, new Vector3(x, 0f, z), i % 2 == 0 ? 1.9f : 1.4f, i * 41f);
             }
+
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -12f + i * 3f;
+                SceneKit.Spawn(SceneKit.Suburban + (i % 2 == 0 ? "tree-large" : "tree-small") + ".fbx", env, new Vector3(x, 0f, 12.6f), i % 2 == 0 ? 1.9f : 1.4f, i * 29f);
+            }
+
+            // Khu nhà dân: hai dãy hai bên và một dãy phía sau.
+            string[] homes = { "building-type-a", "building-type-d", "building-type-g", "building-type-k", "building-type-n" };
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -8f + i * 5f;
+                SceneKit.Spawn(SceneKit.Suburban + homes[i] + ".fbx", env, new Vector3(-17f, 0f, z), 2.4f, 90f);
+                SceneKit.Spawn(SceneKit.Suburban + homes[(i + 2) % 5] + ".fbx", env, new Vector3(17f, 0f, z), 2.4f, 270f);
+            }
+
+            for (int i = 0; i < 7; i++)
+                SceneKit.Spawn(SceneKit.Suburban + homes[(i + 1) % 5] + ".fbx", env, new Vector3(-15f + i * 5f, 0f, 17.5f), 2.4f, 180f);
         }
 
         // ------------------------------------------------------------ helper nhãn

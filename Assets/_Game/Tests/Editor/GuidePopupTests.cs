@@ -11,6 +11,23 @@ namespace BtlGame.Tests
     public sealed class GuidePopupTests
     {
         [Test]
+        public void AboutPopup_IntroducesTheGame_AndScrolls()
+        {
+            EditorSceneManager.OpenScene("Assets/_Game/Scenes/MainMenu.unity");
+            var popup = Object.FindObjectsByType<UiPopup>(FindObjectsInactive.Include).Single(p => p.name == "Popup_About");
+            popup.Open();
+            Canvas.ForceUpdateCanvases();
+
+            var scroll = popup.GetComponentInChildren<ScrollRect>(true);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+            var body = scroll.content.GetComponent<Text>();
+            foreach (string info in new[] { "Cờ Tỷ Phú RPG", "6 nghề nghiệp", "14 thẻ sự kiện", "3 quốc gia",
+                         "4 bãi biển", "Be Vietnam Pro" })
+                StringAssert.Contains(info, body.text);
+            Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
+        }
+
+        [Test]
         public void GuidePopup_HasRuleSections_AndScrolls()
         {
             EditorSceneManager.OpenScene("Assets/_Game/Scenes/MainMenu.unity");

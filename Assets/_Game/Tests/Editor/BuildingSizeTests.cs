@@ -35,7 +35,7 @@ namespace BtlGame.Tests
                         TestContext.WriteLine(level + " " + bounds.size.ToString("F2"));
                     }
 
-                    // Ô cạnh bên không xoay nhà nên kích thước phải trùng hoàn toàn.
+                    // Mọi ô dùng cùng một cỡ công trình (ô cạnh bên chỉ xoay mặt vào giữa).
                     Assert.That(Vector3.Distance(bounds.size, first.Value), Is.LessThan(0.01f), level + " ở ô " + tile.TileId + ": " + bounds.size.ToString("F2"));
                 }
             }

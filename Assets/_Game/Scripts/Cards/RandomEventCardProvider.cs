@@ -72,7 +72,7 @@ namespace BTLGame.Cards
                         Add(property.TileId + 1, verb + " ở " + BoardCatalog.Get(property.TileId).Name + " (của " + owner + ", " + LevelName(property.Level) + ")",
                             attack, tile: property.TileId);
                     }
-                    if (result.Count == 0) Add(0, "Không có mục tiêu hợp lệ — tiếp tục", CardEffectKind.None);
+                    if (result.Count == 0) Add(0, "Tiếp tục", CardEffectKind.None);
                     break;
                 case 12:
                     long cash = 0;
@@ -82,7 +82,7 @@ namespace BTLGame.Cards
                             if (property.OwnerId == actorId && BoardCatalog.Get(property.TileId).Kind == TileKind.City)
                                 Add(property.TileId + 1, "Tổ chức tại " + BoardCatalog.Get(property.TileId).Name,
                                     CardEffectKind.Festival, tile: property.TileId, amount: 200000);
-                    Add(0, "Bỏ qua lễ hội", CardEffectKind.None);
+                    Add(0, result.Count == 0 ? "Tiếp tục" : "Bỏ qua lễ hội", CardEffectKind.None);
                     break;
                 case 14:
                     foreach (PlayerSnapshot player in snapshot.Players)

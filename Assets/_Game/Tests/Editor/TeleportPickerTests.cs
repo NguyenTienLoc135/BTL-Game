@@ -34,6 +34,8 @@ namespace BtlGame.Tests
                 .Select(g => g.name).ToArray();
             Assert.IsEmpty(blockers, "Lớp UI chặn bấm ô: " + string.Join(", ", blockers));
 
+            var skip = Object.FindObjectsByType<Button>(FindObjectsInactive.Include).Single(b => b.name == "Btn_TeleportSkip");
+            Assert.AreEqual(0f, ((RectTransform)skip.transform).anchoredPosition.x, 0.01f, "Chỉ có nút Bỏ qua thì nút nằm giữa.");
             picker.HideTilePicker();
             Assert.That(picker.IsPicking, Is.False);
             Assert.AreEqual(home, tiles[5].transform.position);

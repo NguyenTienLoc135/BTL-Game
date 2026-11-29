@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace BTLGame.Cards
 {
+    /// <summary>Danh mục 14 thẻ sự kiện (ScriptableObject), tra thẻ theo mã.</summary>
     [CreateAssetMenu(fileName = "EventCardCatalog", menuName = "BTL Game/Cards/Card Catalog")]
     public sealed class EventCardCatalog : ScriptableObject
     {

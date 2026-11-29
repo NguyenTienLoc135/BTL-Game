@@ -5,6 +5,7 @@ using BtlGame.Core;
 namespace BtlGame.Board
 {
     public enum MovementSource { Dice, Teleport, Card, StrategistUltimate }
+    /// <summary>Kết quả hai xúc xắc: tổng điểm và có phải đôi không.</summary>
     public readonly struct DiceRoll
     {
         public int First { get; }
@@ -21,11 +22,13 @@ namespace BtlGame.Board
         }
     }
 
+    /// <summary>Nguồn xúc xắc; tách thành interface để test được với kết quả cố định.</summary>
     public interface IDiceSource
     {
         DiceRoll Roll();
     }
 
+    /// <summary>Xúc xắc ngẫu nhiên dùng trong game.</summary>
     public sealed class RandomDiceSource : IDiceSource
     {
         private readonly Random _random;
@@ -33,6 +36,7 @@ namespace BtlGame.Board
         public DiceRoll Roll() => new DiceRoll(_random.Next(1, 7), _random.Next(1, 7));
     }
 
+    /// <summary>Kết quả tính đường đi: từ đâu đến đâu, đi qua Xuất phát mấy lần.</summary>
     public sealed class MovementResult
     {
         public int FromTileId { get; }
@@ -56,6 +60,7 @@ namespace BtlGame.Board
         }
     }
 
+    /// <summary>Luật di chuyển trên bàn 32 ô (cộng bước, quấn vòng, đếm lần qua Xuất phát).</summary>
     public static class BoardRules
     {
         public static MovementResult CalculateMovement(int fromTileId, DiceRoll roll)

@@ -4,6 +4,7 @@ using BtlGame.Board;
 
 namespace BtlGame.Core
 {
+    /// <summary>Thẻ sự kiện: lựa chọn của thẻ và áp dụng tác động.</summary>
     public sealed partial class MatchCoordinator
     {
         private int NormalForcedPurchaseBasisPoints(PlayerState buyer)
@@ -44,7 +45,7 @@ namespace BtlGame.Core
             if (plan == null || plan.SourceCardId != State.PendingCardId)
                 throw new InvalidOperationException("Ý định không khớp thẻ đang xử lý.");
             if (plan.SourceCardId == 10)
-                throw new InvalidOperationException("Quà từ đối thủ được Core xử lý đồng thời ngay khi rút.");
+                throw new InvalidOperationException("Quà từ đối thủ được hệ thống xử lý đồng thời ngay khi rút.");
             CardEffectKind expected;
             switch (plan.SourceCardId)
             {

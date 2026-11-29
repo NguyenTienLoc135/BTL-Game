@@ -4,6 +4,7 @@ using BtlGame.Core;
 
 namespace BtlGame.Characters
 {
+    /// <summary>Mô tả một nghề: nội tại, kỹ năng chủ động (kèm số lượt hồi), tuyệt kỹ, điểm yếu.</summary>
     public sealed class RoleDefinition
     {
         public RoleId Id { get; }
@@ -27,13 +28,14 @@ namespace BtlGame.Characters
         }
     }
 
+    /// <summary>Danh mục 6 nghề. Chỉ là dữ liệu; con số tính toán nằm ở SkillRules, việc thực thi ở MatchSkills.</summary>
     public static class RoleCatalog
     {
         private static readonly IReadOnlyList<RoleDefinition> Definitions = Array.AsReadOnly(new[]
         {
             new RoleDefinition(RoleId.Investor, "Nhà Đầu Tư",
                 "Giảm 10% giá mua bất động sản chưa có chủ từ ngân hàng; không giảm giá mua lại.",
-                "Thêm 15% giảm cho lần mua tiếp theo từ ngân hàng, chờ đến khi dùng; cùng Passive giảm tổng 25%.", 5,
+                "Thêm 15% giảm cho lần mua tiếp theo từ ngân hàng, chờ đến khi dùng; cộng với nội tại giảm tổng 25%.", 5,
                 "Một lần/trận: mua từ xa thành phố đối thủ Cọc–Nhà 3 với 150% giá niêm yết, không trả thuê; không mua biển/Khách sạn.",
                 "Chi phí nâng cấp thường tăng 10%."),
             new RoleDefinition(RoleId.Entrepreneur, "Doanh Nhân",
@@ -44,7 +46,7 @@ namespace BtlGame.Characters
             new RoleDefinition(RoleId.Engineer, "Kỹ Sư",
                 "Chi phí nâng cấp thường giảm 15%.",
                 "Nâng miễn phí đúng một cấp thành phố mình sở hữu từ xa, kể cả Nhà 3 lên Khách sạn ngay cùng lần đến, tại điểm hành động hợp lệ.", 7,
-                "Một lần/trận: nâng thành phố mình từ xa thẳng Khách sạn, được ngay cùng lần đến; trả 50% chênh lệch giá niêm yết còn thiếu, không cộng Passive.",
+                "Một lần/trận: nâng thành phố mình từ xa thẳng Khách sạn, được ngay cùng lần đến; trả 50% chênh lệch giá niêm yết còn thiếu, không cộng nội tại.",
                 "Tiền thuê cơ bản giảm 10%."),
             new RoleDefinition(RoleId.Lawyer, "Luật Sư",
                 "Giảm 25% khoản thuế từ thẻ Nộp phạt thuế; không giảm thuế ô 30.",

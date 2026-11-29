@@ -1,9 +1,11 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BTLGame.Board
 {
+    /// <summary>Hình ảnh một ô trên bàn: tên, công trình, màu chủ sở hữu.</summary>
     public sealed class BoardTileView : MonoBehaviour
     {
         [SerializeField] private int _tileId = -1;
@@ -18,6 +20,10 @@ namespace BTLGame.Board
         // Chòi bãi biển: chỉ hiện khi bãi có chủ; mái/cờ tô đúng màu ghế của chủ (cùng màu vòng dưới chân quân cờ).
         [SerializeField] private GameObject _ownerHut;
         [SerializeField] private Renderer[] _ownerHutAccents = new Renderer[0];
+
+        // Nhãn tiền thuê in trên mặt ô, chỉ hiện khi ô có chủ.
+        [SerializeField] private GameObject _rentBadge;
+        [SerializeField] private Text _rentText;
 
         private MaterialPropertyBlock _block;
         public int TileId => _tileId;
@@ -92,6 +98,30 @@ namespace BTLGame.Board
                     else SetColor(part, wall ? color : dark);
                 }
             }
+        }
+
+        /// <summary>Hiện số tiền thuê hiện tại (đã tính nâng cấp, độc quyền, lễ hội, kỹ năng); số âm thì ẩn.</summary>
+        public void SetRent(long rent)
+        {
+            if (_rentBadge == null) return;
+            DrawOnTop(_rentBadge);
+            _rentBadge.SetActive(rent >= 0);
+            if (rent >= 0 && _rentText != null)
+                _rentText.text = rent.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + "đ";
+        }
+
+        private static Material _onTopMaterial;
+
+        /// <summary>Giá thuê luôn vẽ đè lên công trình và quân cờ để không bị che.</summary>
+        private static void DrawOnTop(GameObject badge)
+        {
+            if (_onTopMaterial == null)
+            {
+                _onTopMaterial = new Material(Canvas.GetDefaultCanvasMaterial()) { hideFlags = HideFlags.HideAndDontSave };
+                _onTopMaterial.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+            }
+
+            foreach (Graphic graphic in badge.GetComponentsInChildren<Graphic>(true)) graphic.material = _onTopMaterial;
         }
 
         public void SetLevel(PropertyVisualLevel? level)
