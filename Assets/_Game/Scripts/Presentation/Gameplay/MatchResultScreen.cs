@@ -101,9 +101,9 @@ namespace BTLGame.Presentation
             var players = new List<MatchResultPlayer>
             {
                 new MatchResultPlayer(0, 0, "Bạn", "Nhà Đầu Tư", 1, 215000, 1345000, 7, 3, new[] { "Việt Nam" }, props, true, false),
-                new MatchResultPlayer(1, 1, "Bot 1", "Luật Sư", 2, 168000, 1090000, 6, 2, new string[0], props, false, false),
-                new MatchResultPlayer(2, 2, "Bot 2", "Kỹ Sư", 3, 132500, 820000, 4, 2, new string[0], props, false, false),
-                new MatchResultPlayer(3, 3, "Bot 3", "Chiến Lược Gia", 4, 0, 0, 0, 0, new string[0], new List<MatchResultProperty>(), false, true)
+                new MatchResultPlayer(1, 1, "Máy 1", "Luật Sư", 2, 168000, 1090000, 6, 2, new string[0], props, false, false),
+                new MatchResultPlayer(2, 2, "Máy 2", "Kỹ Sư", 3, 132500, 820000, 4, 2, new string[0], props, false, false),
+                new MatchResultPlayer(3, 3, "Máy 3", "Chiến Lược Gia", 4, 0, 0, 0, 0, new string[0], new List<MatchResultProperty>(), false, true)
             };
             ShowMatchResult(new MatchResultSummary("Sở hữu trọn 3 quốc gia", 18, players));
         }
@@ -186,7 +186,7 @@ namespace BTLGame.Presentation
                 row.Assets.text = GameplayHudView.FormatMoney(p.TotalAssets);
                 row.Cities.text = p.Cities.ToString();
                 row.Beaches.text = p.Beaches.ToString();
-                row.Status.text = p.IsWinner ? "Dẫn đầu" : p.IsBankrupt ? "Đã phá sản" : "Còn trong trận";
+                row.Status.text = p.IsWinner ? "Chiến thắng" : p.IsBankrupt ? "Đã phá sản" : "Còn trong trận";
                 row.Status.color = p.IsWinner ? new Color(0.55f, 0.32f, 0.02f) : p.IsBankrupt ? new Color(0.65f, 0.2f, 0.2f) : new Color(0.2f, 0.45f, 0.25f);
                 row.Dot.color = BoardView.GetSeatColor(p.SeatIndex);
                 row.Background.color = p.IsWinner ? new Color(1f, 0.9f, 0.55f) : p.IsBankrupt ? new Color(0.88f, 0.88f, 0.92f) : RowTint(i);

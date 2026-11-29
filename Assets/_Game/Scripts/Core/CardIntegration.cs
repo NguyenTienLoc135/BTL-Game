@@ -69,6 +69,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Kiểm tra mục tiêu thẻ nằm trong phạm vi hợp lệ.</summary>
     internal static class CardIntentValidation
     {
         internal static void ValidateTargets(int? tileId, int? playerId)

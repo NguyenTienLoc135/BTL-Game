@@ -42,9 +42,13 @@ namespace BTLGame.Presentation
                 return;
             }
 
-            foreach (var ev in MonopolyDetector.NewlyCompleted(_previous, current))
+            // Nước thứ 3 làm trận kết thúc ngay: để màn chiến thắng hiện, không chiếu màn độc quyền đè lên.
+            if (!snapshot.MatchFinished)
             {
-                Celebrate(OwnerName(snapshot, ev.OwnerId), ev.TileIds);
+                foreach (var ev in MonopolyDetector.NewlyCompleted(_previous, current))
+                {
+                    Celebrate(OwnerName(snapshot, ev.OwnerId), ev.TileIds);
+                }
             }
 
             _previous = current;

@@ -80,8 +80,6 @@ Code liên quan:
 | Nối Core ↔ giao diện | `UnityMatchHost` + `IGameplayUi` (`Scripts/Core`, `Scripts/UI`) |
 | Màu/tên ô bàn cờ | `BoardVisualCatalog` (một nguồn duy nhất) |
 
-> **Không chạy** menu cũ **BTL Game ▸ Connect Team Gameplay** và `PackageBuilder` — chúng dựng Scene theo bản cũ và sẽ ghi đè hai Scene hiện tại.
-
 ## 6. Build bản Windows
 
 Menu **Tools ▸ CoTyPhu ▸ Build Playtest (Windows)** → `Builds/Playtest/CoTyPhuRPG.exe` (thư mục `Builds` đã nằm trong `.gitignore`).

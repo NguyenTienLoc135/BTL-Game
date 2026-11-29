@@ -8,7 +8,7 @@ using static BTLGame.EditorTools.UiKit;
 namespace BTLGame.EditorTools
 {
     /// <summary>
-    /// Dựng màn thiết lập trận cho hai chế độ (Chơi với Bot / Chơi với người) bằng UiKit.Popup.
+    /// Dựng màn thiết lập trận cho hai chế độ (Chơi với máy / Chơi với người) bằng UiKit.Popup.
     /// Nội dung bám docs (GAME_RULES §1, §11, Q03): số người 2–4, thời gian 30/45/60/Vô hạn, mỗi người chọn một
     /// trong 6 nghề (được trùng), hiển thị Passive/Active/Ultimate/Weakness. KHÔNG có: độ khó Bot, tên/màu tự chọn,
     /// công tắc hướng dẫn/âm thanh (âm thanh nằm ở popup Cài đặt) vì docs không quy định.
@@ -34,12 +34,12 @@ namespace BTLGame.EditorTools
         internal static Result Build(Transform canvas, MainMenuMode mode)
         {
             bool bot = mode == MainMenuMode.VsBot;
-            string title = bot ? "Thiết lập trận đấu - Chơi với Bot" : "Thiết lập trận đấu - Chơi với người";
+            string title = bot ? "Thiết lập trận đấu - Chơi với máy" : "Thiết lập trận đấu - Chơi với người";
             var parts = Popup(canvas, bot ? "Popup_SetupBot" : "Popup_SetupHuman", title, new Vector2(1560f, 940f));
             var inner = parts.Inner;
 
             // --- Số người + thời gian
-            NewText("Label_Players", inner, bot ? "Tổng số người (gồm Bạn + Bot)" : "Số người chơi", Bold, 30, TextDark, TextAnchor.MiddleLeft, new Vector2(-450f, 365f), new Vector2(520f, 50f));
+            NewText("Label_Players", inner, bot ? "Tổng số người (gồm Bạn + máy)" : "Số người chơi", Bold, 30, TextDark, TextAnchor.MiddleLeft, new Vector2(-450f, 365f), new Vector2(520f, 50f));
             var countSel = Segmented(inner, "Selector_Players", new[] { "2 người", "3 người", "4 người" }, 200f, 215f, new Vector2(150f, 365f));
 
             NewText("Label_Duration", inner, "Thời gian trận đấu", Bold, 30, TextDark, TextAnchor.MiddleLeft, new Vector2(-450f, 285f), new Vector2(520f, 50f));
@@ -58,10 +58,10 @@ namespace BTLGame.EditorTools
             // --- Chi tiết nghề của người đang chọn
             var detail = NewImage("RoleDetail", inner, BtnBlue, NavyDeep, new Vector2(0f, -200f), new Vector2(1440f, 270f));
             var detailTitle = NewText("DetailTitle", detail.transform, string.Empty, Black, 28, Gold, TextAnchor.MiddleLeft, new Vector2(-30f, 105f), new Vector2(1340f, 44f));
-            var passive = DetailColumn(detail.transform, "Passive (nội tại)", -540f);
-            var active = DetailColumn(detail.transform, "Active (chủ động)", -180f);
-            var ultimate = DetailColumn(detail.transform, "Ultimate (1 lần/trận)", 180f);
-            var weakness = DetailColumn(detail.transform, "Weakness (điểm yếu)", 540f);
+            var passive = DetailColumn(detail.transform, "Nội tại", -540f);
+            var active = DetailColumn(detail.transform, "Chủ động", -180f);
+            var ultimate = DetailColumn(detail.transform, "Tuyệt kỹ (1 lần/trận)", 180f);
+            var weakness = DetailColumn(detail.transform, "Điểm yếu", 540f);
 
             // --- Nút dưới
             var back = SecondaryButton(inner, "Btn_Back", "Quay lại", new Vector2(-230f, -378f), new Vector2(340f, 84f), 32);
@@ -186,11 +186,16 @@ namespace BTLGame.EditorTools
             r.RoleIcon.raycastTarget = false;
             AddShadow(r.RoleIcon.gameObject);
 
-            r.RoleName = NewText("RoleName", body.transform, "Nghề", Black, 28, TextDark, TextAnchor.MiddleCenter, new Vector2(0f, -66f), new Vector2(190f, 44f));
+            // Tên nghề chiếm cả bề ngang thẻ (một dòng, tự co); hai mũi tên nằm cạnh icon để không đè chữ.
+            r.RoleName = NewText("RoleName", body.transform, "Nghề", Black, 28, TextDark, TextAnchor.MiddleCenter, new Vector2(0f, -72f), new Vector2(292f, 44f));
+            r.RoleName.horizontalOverflow = HorizontalWrapMode.Overflow;
+            r.RoleName.resizeTextForBestFit = true;
+            r.RoleName.resizeTextMinSize = 16;
+            r.RoleName.resizeTextMaxSize = 28;
 
-            r.Prev = IconButton(body.transform, "Btn_Prev", Icon("arrow_right"), new Vector2(-120f, -66f), new Vector2(54f, 54f));
+            r.Prev = IconButton(body.transform, "Btn_Prev", Icon("arrow_right"), new Vector2(-108f, 2f), new Vector2(54f, 54f));
             ((RectTransform)r.Prev.transform.Find("Icon")).localRotation = Quaternion.Euler(0f, 0f, 180f);
-            r.Next = IconButton(body.transform, "Btn_Next", Icon("arrow_right"), new Vector2(120f, -66f), new Vector2(54f, 54f));
+            r.Next = IconButton(body.transform, "Btn_Next", Icon("arrow_right"), new Vector2(108f, 2f), new Vector2(54f, 54f));
             return r;
         }
 

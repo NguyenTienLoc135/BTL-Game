@@ -17,6 +17,23 @@ namespace BTLGame.UI
         General
     }
 
+    /// <summary>Id lựa chọn do giao diện tự xử lý (không gửi về host/Core).</summary>
+    public static class DecisionOptionIds
+    {
+        /// <summary>Nút X của popup cho phép tạm ẩn (xem bàn cờ, kỹ năng...); quyết định vẫn chờ.</summary>
+        public const string Minimize = "ui.minimize";
+
+        /// <summary>Nhãn nút chính của HUD khi màn ở tù đang ẩn: bấm để mở lại.</summary>
+        public const string ReopenJailLabel = "CHỌN RA TÙ";
+
+        /// <summary>Nhãn nút chính của HUD khi màn thanh lý đang ẩn.</summary>
+        public const string ReopenSaleLabel = "CHỌN BÁN NHÀ";
+
+        /// <summary>Nhãn nút chính của HUD khi popup thanh toán đang ẩn.</summary>
+        public const string ReopenPaymentLabel = "THANH TOÁN";
+    }
+
+    /// <summary>Một lựa chọn trên popup: mã, nhãn, có bấm được không.</summary>
     public readonly struct DecisionOption
     {
         public string Id { get; }
@@ -33,6 +50,7 @@ namespace BTLGame.UI
         }
     }
 
+    /// <summary>Nội dung một popup quyết định do host tạo từ danh sách hành động hợp lệ.</summary>
     public sealed class DecisionPrompt
     {
         public long DecisionId { get; }
@@ -44,10 +62,14 @@ namespace BTLGame.UI
         public string Title { get; }
         public string Message { get; }
         public IReadOnlyList<DecisionOption> Options { get; }
+        public bool CanMinimize { get; }
+        /// <summary>Popup gọn (khung nhỏ, đặt thấp) cho việc đơn giản như thanh toán, để không che bàn cờ.</summary>
+        public bool Compact { get; }
 
         public DecisionPrompt(long decisionId, int actorId, long expectedRevision,
             DecisionPromptKind kind, string title, string message, IReadOnlyList<DecisionOption> options,
-            long actionId = 0, string contextId = null)
+            long actionId = 0, string contextId = null, bool canMinimize = false,
+            bool compact = false)
         {
             if (decisionId <= 0) throw new ArgumentOutOfRangeException(nameof(decisionId));
             if (actorId < 0) throw new ArgumentOutOfRangeException(nameof(actorId));
@@ -61,9 +83,12 @@ namespace BTLGame.UI
             Title = title ?? string.Empty;
             Message = message ?? string.Empty;
             Options = options ?? throw new ArgumentNullException(nameof(options));
+            CanMinimize = canMinimize;
+            Compact = compact;
         }
     }
 
+    /// <summary>Lựa chọn người chơi vừa bấm, gửi ngược về host.</summary>
     public readonly struct DecisionSubmission
     {
         public long DecisionId { get; }

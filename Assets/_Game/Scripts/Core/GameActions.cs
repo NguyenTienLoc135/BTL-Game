@@ -39,6 +39,7 @@ namespace BtlGame.Core
         public GameCommand ToCommand() => new GameCommand(Kind, ActorId, Revision, DecisionId, TargetTileId, TargetLevel, ChoiceId, TargetPlayerId);
     }
 
+    /// <summary>Lệnh gửi vào Core (từ người chơi hoặc máy); Core kiểm tra lại trước khi thực hiện.</summary>
     public sealed class GameCommand
     {
         public GameActionKind Kind { get; }
@@ -62,6 +63,7 @@ namespace BtlGame.Core
 
     public enum ActionStatus { Accepted, Rejected, Pending }
 
+    /// <summary>Kết quả một lệnh: chấp nhận / từ chối / còn chờ, kèm trạng thái mới và đường đi nếu có.</summary>
     public sealed class ActionResult
     {
         public ActionStatus Status { get; }
@@ -83,6 +85,7 @@ namespace BtlGame.Core
         int? PeekNextCard(GameSnapshot snapshot);
     }
 
+    /// <summary>Tên tiếng Việt hiển thị cho từng loại hành động.</summary>
     internal static class ActionLabels
     {
         internal static string Describe(GameActionKind kind, int? tileId, PropertyLevel? level)

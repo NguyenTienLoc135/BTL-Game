@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace BTLGame.Board
 {
+    /// <summary>Hình ảnh cả bàn cờ: đặt quân, diễn hoạt di chuyển rồi báo cho host khi xong. Không tính luật.</summary>
     public sealed class BoardView : MonoBehaviour
     {
         private static readonly Color[] SeatColors =
@@ -62,6 +63,7 @@ namespace BTLGame.Board
             foreach (BoardTileView tile in _tiles)
             {
                 tile.SetOwner(null, Color.white);
+                tile.SetRent(-1);
                 tile.SetLevel(null);
             }
 
@@ -77,6 +79,7 @@ namespace BTLGame.Board
                 PlayerTokenView token = _tokens[player.SeatIndex];
                 GetTile(player.TileId);
                 token.Bind(player.PlayerId, player.SeatIndex, GetSeatColor(player.SeatIndex));
+                token.SetRole(player.RoleNumber);
                 token.SetPosition(PlayerWorldPosition(player.SeatIndex, player.TileId));
                 token.SetVisible(player.IsVisible);
                 _tokensByPlayerId.Add(player.PlayerId, token);
@@ -85,6 +88,7 @@ namespace BTLGame.Board
             {
                 BoardTileView tile = GetTile(property.TileId);
                 tile.SetLevel(property.Level);
+                tile.SetRent(property.Rent);
                 tile.SetOwner(property.OwnerId, GetOwnerColor(property.OwnerId, snapshot.Players));
             }
         }
@@ -167,31 +171,50 @@ namespace BTLGame.Board
             return SeatColors[seatIndex];
         }
 
+        /// <summary>Điểm nằm ở tỉ lệ t (0..1) trên đường gấp khúc qua các điểm, tính theo độ dài.</summary>
+        public static Vector3 PointAlong(IReadOnlyList<Vector3> route, float t)
+        {
+            float total = 0f;
+            for (int i = 1; i < route.Count; i++) total += Vector3.Distance(route[i - 1], route[i]);
+            float remaining = Mathf.Clamp01(t) * total;
+            for (int i = 1; i < route.Count; i++)
+            {
+                float length = Vector3.Distance(route[i - 1], route[i]);
+                if (remaining <= length && length > 0f) return Vector3.Lerp(route[i - 1], route[i], remaining / length);
+                remaining -= length;
+            }
+
+            return route[route.Count - 1];
+        }
+
         private IEnumerator Animate(PlayerTokenView token, MovementPresentation movement)
         {
             _animating = true;
             if (movement.Fly)
             {
-                // Dịch chuyển: một đường bay vòng cung từ ô hiện tại tới ô đích.
-                int target = movement.Path[movement.Path.Count - 1];
-                Vector3 start = token.transform.position;
-                _seatTiles[token.SeatIndex] = target;
-                Vector3 end = PlayerWorldPosition(token.SeatIndex, target);
-                const float flightSeconds = 1.3f;
+                // Dịch chuyển: bay TIẾN dọc theo bàn cờ qua từng ô (qua Xuất phát đúng như luật), không bay tắt ngược lại.
+                var route = new List<Vector3> { token.transform.position };
+                foreach (int tile in movement.Path)
+                {
+                    _seatTiles[token.SeatIndex] = tile;
+                    route.Add(PlayerWorldPosition(token.SeatIndex, tile));
+                }
+
+                float flightSeconds = Mathf.Clamp(movement.Path.Count * 0.1f, 1.2f, 3f);
                 float flown = 0f;
                 while (flown < flightSeconds)
                 {
                     flown += Time.deltaTime;
                     float t = Mathf.Clamp01(flown / flightSeconds);
                     float eased = t * t * (3f - 2f * t);
-                    token.SetPosition(Vector3.LerpUnclamped(start, end, eased) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 3.5f));
-                    token.SetMovingPose(0f, eased);
+                    float lift = Mathf.Clamp01(Mathf.Sin(t * Mathf.PI) * 2.5f) * 2.6f;   // cất cánh, giữ độ cao, hạ cánh
+                    token.SetPosition(PointAlong(route, eased) + Vector3.up * lift);
+                    token.SetMovingPose(0f, 0f);
                     yield return null;
                 }
 
-                token.SetPosition(end);
-                token.SetMovingPose(0f, 0f);
-                Stepped?.Invoke(target);
+                token.SetPosition(route[route.Count - 1]);
+                Stepped?.Invoke(movement.Path[movement.Path.Count - 1]);
             }
             else
             for (int i = 0; i < movement.Path.Count; i++)

@@ -18,7 +18,7 @@ namespace BTLGame.EditorTools
             "• Hết giờ (30 / 45 / 60 phút): so <b>tiền mặt</b>, hòa thì so <b>tổng giá bất động sản</b>, vẫn hòa thì đồng thắng. Chế độ vô hạn không tính giờ.\n" +
 
             H("Chuẩn bị") +
-            "• 2–4 người, chơi với Bot hoặc nhiều người trên cùng một máy; được trùng nghề.\n" +
+            "• 2–4 người, chơi với máy hoặc nhiều người trên cùng một máy; được trùng nghề.\n" +
             "• Mỗi người có <b>300.000đ</b>, bắt đầu ở ô Xuất phát. Người đi đầu chọn ngẫu nhiên.\n" +
             "• Đầu trận chọn ngẫu nhiên <b>3 thành phố lễ hội</b> (+50% tiền thuê suốt trận), có viền đèn và bóng bay.\n" +
 
@@ -77,13 +77,13 @@ namespace BTLGame.EditorTools
             "Mỗi loại thẻ giữ chỉ được một lá. Khách sạn và bãi biển không bị phá hoại.\n" +
 
             H("Sáu nghề nghiệp") +
-            "Mỗi nghề có nội tại, kỹ năng chủ động (hồi theo lượt của mình), chiêu cuối dùng một lần mỗi trận và điểm yếu:\n" +
-            "• <b>Nhà Đầu Tư</b>: mua đất từ ngân hàng rẻ hơn; chiêu cuối mua lại từ xa với 150%; nâng cấp đắt hơn 10%.\n" +
-            "• <b>Doanh Nhân</b>: thu thuê nhiều hơn; chiêu cuối nhân đôi tiền thuê; mua đất đắt hơn 5%.\n" +
-            "• <b>Kỹ Sư</b>: nâng cấp rẻ hơn, nâng từ xa; chiêu cuối lên thẳng Khách sạn; tiền thuê cơ bản giảm 10%.\n" +
-            "• <b>Luật Sư</b>: giảm thuế từ thẻ, hủy một lần trả thuê; chiêu cuối miễn các khoản bắt buộc trong lượt.\n" +
-            "• <b>Banker</b>: lãi 1% tiền mặt mỗi vòng, vay 100.000 trả 110.000; chiêu cuối nhận 200.000đ.\n" +
-            "• <b>Nhà Chiến Lược</b>: xem trước thẻ kế tiếp, tung lại xúc xắc; chiêu cuối chọn ô trong 1–6 bước.\n";
+            "Mỗi nghề có nội tại, kỹ năng chủ động (hồi theo lượt của mình), tuyệt kỹ dùng một lần mỗi trận và điểm yếu:\n" +
+            "• <b>Nhà Đầu Tư</b>: mua đất từ ngân hàng rẻ hơn; tuyệt kỹ mua lại từ xa với 150%; nâng cấp đắt hơn 10%.\n" +
+            "• <b>Doanh Nhân</b>: thu thuê nhiều hơn; tuyệt kỹ nhân đôi tiền thuê; mua đất đắt hơn 5%.\n" +
+            "• <b>Kỹ Sư</b>: nâng cấp rẻ hơn, nâng từ xa; tuyệt kỹ lên thẳng Khách sạn; tiền thuê cơ bản giảm 10%.\n" +
+            "• <b>Luật Sư</b>: giảm thuế từ thẻ, hủy một lần trả thuê; tuyệt kỹ miễn các khoản bắt buộc trong lượt.\n" +
+            "• <b>Banker</b>: lãi 1% tiền mặt mỗi vòng, vay 100.000 trả 110.000; tuyệt kỹ nhận 200.000đ.\n" +
+            "• <b>Nhà Chiến Lược</b>: xem trước thẻ kế tiếp, tung lại xúc xắc; tuyệt kỹ chọn ô trong 1–6 bước.\n";
     }
 }
 #endif

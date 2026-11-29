@@ -4,6 +4,7 @@ using BtlGame.Board;
 
 namespace BtlGame.Core
 {
+    /// <summary>Thông tin một người chơi khi tạo trận.</summary>
     public sealed class PlayerSetup
     {
         public int Id { get; }
@@ -34,6 +35,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Tạo trận mới: xếp ghế, chọn người đi đầu, 3 thành phố lễ hội, tiền khởi đầu.</summary>
     public static class MatchFactory
     {
         public static MatchCoordinator Create(IReadOnlyList<PlayerSetup> roster, MatchDuration duration,
@@ -43,7 +45,7 @@ namespace BtlGame.Core
             setupDecisions = setupDecisions ?? SetupDecisions.Approved;
             if (roster == null) throw new ArgumentNullException(nameof(roster));
             if (roster.Count < setupDecisions.MinimumPlayers || roster.Count > 4)
-                throw new ArgumentException("Số người không đúng chính sách Setup đã chọn.", nameof(roster));
+                throw new ArgumentException("Số người không đúng chính sách thiết lập đã chọn.", nameof(roster));
             if (!Enum.IsDefined(typeof(MatchDuration), duration)) throw new ArgumentOutOfRangeException(nameof(duration));
             var ids = new HashSet<int>();
             var roles = new HashSet<RoleId>();
@@ -53,7 +55,7 @@ namespace BtlGame.Core
                 PlayerSetup entry = roster[i];
                 if (entry == null || !ids.Add(entry.Id)) throw new ArgumentException("PlayerId phải duy nhất.", nameof(roster));
                 if (!roles.Add(entry.Role) && !setupDecisions.AllowDuplicateRoles)
-                    throw new ArgumentException("Không được chọn trùng nghề theo chính sách Setup này.", nameof(roster));
+                    throw new ArgumentException("Không được chọn trùng nghề theo chính sách thiết lập này.", nameof(roster));
                 players.Add(new PlayerState(entry.Id, i, entry.Name, entry.Role, entry.Controller));
             }
             if (!setupDecisions.RandomFirstPlayer && (!firstPlayerId.HasValue || !ids.Contains(firstPlayerId.Value)))

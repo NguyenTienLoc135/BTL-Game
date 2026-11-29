@@ -55,7 +55,7 @@ namespace BTLGame.EditorTools
             var reason = NewText("Reason", inner, string.Empty, Bold, 30, new Color(0.55f, 0.32f, 0.02f), TextAnchor.MiddleCenter, new Vector2(0f, -22f), new Vector2(1000f, 46f));
 
             // Năm ô chỉ số: Tiền mặt, Tổng tài sản, Số thành phố, Bãi biển, Monopoly.
-            string[] labels = { "Tiền mặt", "Tổng tài sản", "Thành phố", "Bãi biển", "Monopoly" };
+            string[] labels = { "Tiền mặt", "Tổng tài sản", "Thành phố", "Bãi biển", "Độc quyền" };
             string[] icons = { "dollar", "structure_house", "structure_tower", "flag_triangle", "crown_a" };
             var stats = new Text[5];
             for (int i = 0; i < 5; i++)
@@ -106,13 +106,13 @@ namespace BTLGame.EditorTools
             var inner = parts.Inner;
 
             // Cột: hạng, người chơi, tiền mặt, tổng tài sản, thành phố, bãi biển, trạng thái.
-            float[] xs = { -650f, -430f, -140f, 110f, 300f, 420f, 580f };
+            float[] xs = { -650f, -430f, -140f, 110f, 295f, 440f, 590f };
             string[] heads = { "Hạng", "Người chơi", "Tiền mặt", "Tổng tài sản", "Thành phố", "Bãi biển", "Trạng thái" };
             for (int i = 0; i < heads.Length; i++)
             {
                 var anchor = i == 1 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
-                float x = i == 1 ? xs[i] - 70f : xs[i];
-                var head = NewText("Head_" + i, inner, heads[i], Bold, 26, TextDark, anchor, new Vector2(x, 310f), new Vector2(i == 1 ? 300f : 200f, 44f));
+                float x = i == 1 ? -340f : xs[i];   // tiêu đề "Người chơi" canh trái ngay trên cột tên
+                var head = NewText("Head_" + i, inner, heads[i], Bold, 26, TextDark, anchor, new Vector2(x, 310f), new Vector2(i == 1 ? 300f : i == 3 ? 220f : 150f, 44f));
                 head.raycastTarget = false;
             }
 
@@ -127,7 +127,7 @@ namespace BTLGame.EditorTools
                 var rank = NewText("Rank", bg.transform, "1", Black, 48, new Color(0.45f, 0.17f, 0.02f), TextAnchor.MiddleCenter, new Vector2(xs[0], 3f), new Vector2(110f, 80f));
                 var dot = NewImage("Dot", bg.transform, RoundGrey, Color.white, new Vector2(xs[1] - 100f, 3f), new Vector2(54f, 54f));
                 dot.raycastTarget = false;
-                var name = NewText("Name", bg.transform, "Người chơi", Bold, 32, TextDark, TextAnchor.MiddleLeft, new Vector2(xs[1] + 20f, 3f), new Vector2(240f, 60f));
+                var name = NewText("Name", bg.transform, "Người chơi", Bold, 32, TextDark, TextAnchor.MiddleLeft, new Vector2(-370f, 3f), new Vector2(230f, 60f));   // bắt đầu sau chấm màu ghế
                 var cash = NewText("Cash", bg.transform, "0", Bold, 28, TextDark, TextAnchor.MiddleCenter, new Vector2(xs[2], 3f), new Vector2(250f, 60f));
                 var assets = NewText("Assets", bg.transform, "0", Bold, 28, TextDark, TextAnchor.MiddleCenter, new Vector2(xs[3], 3f), new Vector2(250f, 60f));
                 var cities = NewText("Cities", bg.transform, "0", Bold, 32, TextDark, TextAnchor.MiddleCenter, new Vector2(xs[4], 3f), new Vector2(100f, 60f));
@@ -162,7 +162,7 @@ namespace BTLGame.EditorTools
 
             var detail = SecondaryButton(inner, "Btn_Detail", "Xem chi tiết", new Vector2(-450f, -320f), new Vector2(420f, 96f), 34);
             var restart = PrimaryButton(inner, "Btn_Restart", "Chơi lại", new Vector2(0f, -320f), new Vector2(420f, 96f), 38);
-            var menu = SecondaryButton(inner, "Btn_Menu", "Về menu", new Vector2(450f, -320f), new Vector2(420f, 96f), 34, Icon("structure_house"));
+            var menu = SecondaryButton(inner, "Btn_Menu", "Màn hình chính", new Vector2(450f, -320f), new Vector2(420f, 96f), 34, Icon("structure_house"));
 
             so.FindProperty("_board").objectReferenceValue = parts.Popup;
             so.FindProperty("_detailButton").objectReferenceValue = detail;

@@ -35,6 +35,7 @@ namespace BTLGame.Presentation
         [SerializeField] private AudioClip[] _jail = new AudioClip[0];
         [SerializeField] private AudioClip[] _skill = new AudioClip[0];
         [SerializeField] private AudioClip[] _bankrupt = new AudioClip[0];
+        [SerializeField] private TeleportPicker _picker;
 
         private readonly Dictionary<int, long> _cash = new Dictionary<int, long>();
         private readonly Dictionary<int, int> _owned = new Dictionary<int, int>();
@@ -58,6 +59,7 @@ namespace BTLGame.Presentation
 
             if (_board != null) _board.Stepped += OnStep;
             if (_celebration != null) _celebration.Started += OnMonopoly;
+            if (_picker != null) _picker.CardShown += OnCardShown;
         }
 
         private void OnDisable()
@@ -72,9 +74,11 @@ namespace BTLGame.Presentation
 
             if (_board != null) _board.Stepped -= OnStep;
             if (_celebration != null) _celebration.Started -= OnMonopoly;
+            if (_picker != null) _picker.CardShown -= OnCardShown;
         }
 
         private void OnRoll() => Play(_dice, PCash);
+        private void OnCardShown() => Play(_card, PCash);
         private void OnStep(int tileId) => Play(_step, PStep, 0.3f);
 
         private void OnMonopoly()

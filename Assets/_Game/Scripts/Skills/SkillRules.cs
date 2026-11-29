@@ -4,6 +4,7 @@ using BtlGame.Properties;
 
 namespace BtlGame.Skills
 {
+    /// <summary>Con số của nội tại và điểm yếu từng nghề (phần trăm tính theo phần vạn: 100 = 1%).</summary>
     public static class SkillRules
     {
         // Giá trị dương là giảm giá, âm là phụ phí. Chỉ áp dụng cho mua chưa chủ từ ngân hàng.

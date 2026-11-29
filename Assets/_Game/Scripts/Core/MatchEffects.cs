@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace BtlGame.Core
 {
+    /// <summary>Hiệu ứng đang tác dụng: phiếu giảm giá, kiểm tra hiệu ứng.</summary>
     public sealed partial class MatchCoordinator
     {
         private void EnsureOwnershipChangeAllowed(int tileId)
@@ -54,7 +55,7 @@ namespace BtlGame.Core
             if (State.PendingRuleDecisionId != null) blocks.Add(State.PendingRuleDecisionId);
             if (!State.Decisions.InvestmentTieBreak.HasValue) blocks.Add("P01: thứ tự phá hòa vốn chưa được xác nhận.");
             if (!State.Decisions.EngineerHotelOnSameLanding.HasValue) blocks.Add("Q12: ngoại lệ Khách sạn cùng lần dừng.");
-            if (!State.Decisions.ReplaceUnusedInvestorCoupon.HasValue) blocks.Add("Q16: kích hoạt khi còn coupon.");
+            if (!State.Decisions.ReplaceUnusedInvestorCoupon.HasValue) blocks.Add("Q16: kích hoạt khi còn phiếu giảm giá.");
             if (!State.Decisions.RemoveFestivalOnOwnershipChange.HasValue) blocks.Add("Q15: lễ hội khi đổi chủ.");
             if (!State.Decisions.RemoveEffectsWhenSourceBankrupt.HasValue) blocks.Add("Q17: hiệu ứng khi nguồn phá sản.");
             if (!State.Decisions.LawyerWaivesForcedJailFee.HasValue) blocks.Add("P02: miễn phí tù bắt buộc.");

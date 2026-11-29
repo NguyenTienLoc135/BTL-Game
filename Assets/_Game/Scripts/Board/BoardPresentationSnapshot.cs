@@ -3,30 +3,39 @@ using System.Collections.Generic;
 
 namespace BTLGame.Board
 {
+    /// <summary>Dữ liệu chỉ để vẽ một quân cờ: ai, ghế nào, đứng ô nào, có hiện không.</summary>
     public readonly struct BoardPlayerVisualState
     {
         public int PlayerId { get; }
         public int SeatIndex { get; }
+        /// <summary>Số thứ tự nghề 1-6 (theo RoleId) để chọn hình nhân vật; 0 = không đổi hình.</summary>
+        public int RoleNumber { get; }
         public int TileId { get; }
         public bool IsVisible { get; }
 
-        public BoardPlayerVisualState(int playerId, int seatIndex, int tileId, bool isVisible = true)
+        public BoardPlayerVisualState(int playerId, int seatIndex, int tileId, bool isVisible = true, int roleNumber = 0)
         {
             PlayerId = playerId;
             SeatIndex = seatIndex;
+            RoleNumber = roleNumber;
             TileId = tileId;
             IsVisible = isVisible;
         }
     }
 
+    /// <summary>Dữ liệu chỉ để vẽ một ô đất: chủ sở hữu và cấp công trình.</summary>
     public readonly struct BoardPropertyVisualState
     {
         public int TileId { get; }
         public int? OwnerId { get; }
         public PropertyVisualLevel? Level { get; }
 
-        public BoardPropertyVisualState(int tileId, int? ownerId, PropertyVisualLevel? level)
+        /// <summary>Tiền thuê người khác phải trả khi dẫm vào lúc này; -1 nếu không hiện (chưa có chủ).</summary>
+        public long Rent { get; }
+
+        public BoardPropertyVisualState(int tileId, int? ownerId, PropertyVisualLevel? level, long rent = -1)
         {
+            Rent = rent;
             TileId = tileId;
             OwnerId = ownerId;
             Level = level;
@@ -47,6 +56,7 @@ namespace BTLGame.Board
         }
     }
 
+    /// <summary>Một lần di chuyển cần diễn hoạt: đường đi, có bay hay nhảy từng ô.</summary>
     public sealed class MovementPresentation
     {
         public int PlayerId { get; }

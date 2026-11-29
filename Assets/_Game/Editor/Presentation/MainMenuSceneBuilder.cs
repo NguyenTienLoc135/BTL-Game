@@ -150,13 +150,8 @@ namespace BTLGame.EditorTools
             var modePopup = BuildModePopup(c, out var botButton, out var humanButton);
             var botSetup = MatchSetupBuilder.Build(c, MainMenuMode.VsBot);
             var humanSetup = MatchSetupBuilder.Build(c, MainMenuMode.VsHuman);
-            var howToPopup = BuildGuidePopup(c);
-            var aboutPopup = BuildTextPopup(c, "Popup_About", "Về trò chơi",
-                "Cờ Tỷ Phú RPG\n" +
-                "Board game chiến thuật theo lượt, bàn cờ 3D low poly 32 ô, tối đa 4 người (Bot hoặc nhiều người cùng một máy).\n\n" +
-                "Làm bằng Unity 6 (URP).\n" +
-                "Model, icon, giao diện, âm thanh: Kenney (CC0).\n" +
-                "Font: Be Vietnam Pro (SIL OFL).", 30);
+            var howToPopup = BuildScrollPopup(c, "Popup_HowTo", "Hướng dẫn chơi", GuideText.Body);
+            var aboutPopup = BuildScrollPopup(c, "Popup_About", "Về trò chơi", AboutText.Body);
             var settingsPopup = SettingsPanelBuilder.Build(c);
 
             // --- Controller + tiếng click
@@ -187,7 +182,7 @@ namespace BTLGame.EditorTools
         private static UiPopup BuildModePopup(Transform canvas, out Button bot, out Button human)
         {
             var parts = Popup(canvas, "Popup_Mode", "Chọn chế độ chơi", new Vector2(1100f, 700f));
-            bot = ModeCard(parts.Inner, "Btn_VsBot", "Chơi với Bot", IconRobot, new Vector2(-230f, 0f));
+            bot = ModeCard(parts.Inner, "Btn_VsBot", "Chơi với máy", IconRobot, new Vector2(-230f, 0f));
             human = ModeCard(parts.Inner, "Btn_VsHuman", "Chơi với người", IconPeople, new Vector2(230f, 0f));
             return parts.Popup;
         }
@@ -213,19 +208,19 @@ namespace BTLGame.EditorTools
             return button;
         }
 
-        /// <summary>Popup Hướng dẫn: nội dung dài theo docs, cuộn được bằng chuột (con lăn, kéo hoặc thanh cuộn).</summary>
-        private static UiPopup BuildGuidePopup(Transform canvas)
+        /// <summary>Popup Hướng dẫn / Về trò chơi: nội dung dài theo docs, cuộn được bằng chuột (con lăn, kéo hoặc thanh cuộn).</summary>
+        private static UiPopup BuildScrollPopup(Transform canvas, string name, string title, string text)
         {
-            var parts = Popup(canvas, "Popup_HowTo", "Hướng dẫn chơi", new Vector2(1300f, 920f));
+            var parts = Popup(canvas, name, title, new Vector2(1300f, 920f));
 
-            var scrollRt = NewRect("GuideScroll", parts.Inner, new Vector2(-24f, -4f), new Vector2(1140f, 780f));
+            var scrollRt = NewRect("TextScroll", parts.Inner, new Vector2(-24f, -4f), new Vector2(1140f, 780f));
             var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             var viewport = NewImage("Viewport", scrollRt, null, new Color(1f, 1f, 1f, 0.001f), Vector2.zero, Vector2.zero);
             Stretch(viewport.rectTransform);
             viewport.raycastTarget = true;   // để nhận kéo/con lăn
             viewport.gameObject.AddComponent<RectMask2D>();
 
-            var body = NewText("Body", viewport.transform, GuideText.Body, Regular, 28, TextDark, TextAnchor.UpperLeft, Vector2.zero, Vector2.zero);
+            var body = NewText("Body", viewport.transform, text, Regular, 28, TextDark, TextAnchor.UpperLeft, Vector2.zero, Vector2.zero);
             var content = body.rectTransform;
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
@@ -259,13 +254,6 @@ namespace BTLGame.EditorTools
             track.raycastTarget = true;
             scroll.verticalScrollbar = bar;
             scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
-            return parts.Popup;
-        }
-
-        private static UiPopup BuildTextPopup(Transform canvas, string name, string title, string body, int fontSize)
-        {
-            var parts = Popup(canvas, name, title, new Vector2(1100f, 700f));
-            NewText("Body", parts.Inner, body, Regular, fontSize, TextDark, TextAnchor.UpperLeft, new Vector2(0f, 0f), new Vector2(880f, 480f));
             return parts.Popup;
         }
     }

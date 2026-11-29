@@ -3,6 +3,7 @@ using BtlGame.Board;
 
 namespace BtlGame.Core
 {
+    /// <summary>Gieo thử ra tù (Nhà Chiến Lược được gieo lại trước khi chốt).</summary>
     public sealed partial class MatchCoordinator
     {
         private void BeginJailTrial(int playerId)

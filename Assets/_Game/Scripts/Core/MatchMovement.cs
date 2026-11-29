@@ -3,6 +3,7 @@ using BtlGame.Board;
 
 namespace BtlGame.Core
 {
+    /// <summary>Hoàn tất diễn hoạt di chuyển, xử lý ô vừa đến, dịch chuyển, lễ hội.</summary>
     public sealed partial class MatchCoordinator
     {
         private MovementResult MoveByDiceAllowCommittedRoll(int playerId, DiceRoll roll) => MoveByDice(playerId, roll, true);
@@ -40,7 +41,7 @@ namespace BtlGame.Core
             State.Revision++;
             RefreshDecisionPause();
             return new ActionResult(State.PendingObligation != null || State.PendingRuleDecisionId != null
-                ? ActionStatus.Pending : ActionStatus.Accepted, "Đã hoàn tất presentation.", QuerySnapshot());
+                ? ActionStatus.Pending : ActionStatus.Accepted, "Đã hoàn tất di chuyển.", QuerySnapshot());
         }
 
         private void BeginLandingResolution()
@@ -66,7 +67,11 @@ namespace BtlGame.Core
                     State.PendingCardId = null;
                     State.PendingRuleDecisionId = "C_INVALID_CARD_ID";
                 }
-                else State.CardDrawOrdinal++;
+                else
+                {
+                    State.CardDrawOrdinal++;
+                    State.LastDrawnCardId = State.PendingCardId;
+                }
                 if (State.PendingCardId == 10) BeginOpponentGiftBatch();
             }
         }

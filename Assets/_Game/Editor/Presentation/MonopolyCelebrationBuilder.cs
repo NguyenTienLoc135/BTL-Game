@@ -35,7 +35,7 @@ namespace BTLGame.EditorTools
             crown.raycastTarget = false;
             AddShadow(crown.gameObject);
 
-            var titleText = NewText("Title", panel, "MONOPOLY", Black, 200, Gold, TextAnchor.MiddleCenter, new Vector2(0f, 195f), new Vector2(1400f, 250f));
+            var titleText = NewText("Title", panel, "ĐỘC QUYỀN", Black, 200, Gold, TextAnchor.MiddleCenter, new Vector2(0f, 195f), new Vector2(1400f, 250f));
             titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
             AddOutline(titleText.gameObject, GoldOutline, 9f);
 

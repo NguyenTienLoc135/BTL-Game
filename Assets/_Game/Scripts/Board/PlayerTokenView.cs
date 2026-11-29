@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace BTLGame.Board
 {
+    /// <summary>Quân cờ của một người chơi: màu ghế, vị trí, tư thế khi nhảy.</summary>
     public sealed class PlayerTokenView : MonoBehaviour
     {
         [SerializeField] private Transform _visualRoot;
@@ -11,6 +12,16 @@ namespace BTLGame.Board
         [SerializeField] private int _seatIndex = -1;
         // Mô hình mặc định nhìn về +z (quay lưng về camera cố định ở phía -z) → xoay nghỉ 180° để quân nhìn về phía người chơi.
         [SerializeField] private float _restYaw = 180f;
+        // Hình nhân vật theo nghề, đúng thứ tự RoleId: Đầu Tư, Doanh Nhân, Kỹ Sư, Luật Sư, Banker, Chiến Lược.
+        [SerializeField] private GameObject[] _roleModels = new GameObject[0];
+
+        /// <summary>Hiện hình của nghề (1-6). Người trùng nghề dùng cùng hình, phân biệt bằng màu vòng dưới chân (màu ghế).</summary>
+        public void SetRole(int roleNumber)
+        {
+            if (roleNumber < 1 || roleNumber > _roleModels.Length) return;
+            for (int i = 0; i < _roleModels.Length; i++)
+                if (_roleModels[i] != null) _roleModels[i].SetActive(i == roleNumber - 1);
+        }
 
         public int PlayerId => _playerId;
         public int SeatIndex => _seatIndex;

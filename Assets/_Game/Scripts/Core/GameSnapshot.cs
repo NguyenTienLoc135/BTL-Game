@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace BtlGame.Core
 {
+    /// <summary>Bản chụp chỉ đọc của người chơi, đưa cho giao diện và AI.</summary>
     public sealed class PlayerSnapshot
     {
         public int Id { get; }
@@ -44,6 +45,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Bản chụp chỉ đọc của một bất động sản.</summary>
     public sealed class PropertySnapshot
     {
         public int TileId { get; }
@@ -62,6 +64,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Bản chụp chỉ đọc của một khoản phải trả.</summary>
     public sealed class ObligationSnapshot
     {
         public long Id { get; }
@@ -86,6 +89,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Bản chụp chỉ đọc của một hiệu ứng.</summary>
     public sealed class TurnEffectSnapshot
     {
         public long Id { get; }
@@ -112,6 +116,7 @@ namespace BtlGame.Core
         }
     }
 
+    /// <summary>Bản chụp chỉ đọc cả trận: giao diện và AI không thể sửa trạng thái qua đây.</summary>
     public sealed class GameSnapshot
     {
         public long Revision { get; }
@@ -135,6 +140,7 @@ namespace BtlGame.Core
         public string PendingRuleDecisionId { get; }
         public IReadOnlyList<int> FixedFestivalCityIds { get; }
         public long CardDrawOrdinal { get; }
+        public int? LastDrawnCardId { get; }
         public int? PendingCardId { get; }
         public IReadOnlyCollection<int> CardProcessedPlayerIds { get; }
         public long ClockRemainingTicks { get; }
@@ -170,6 +176,7 @@ namespace BtlGame.Core
             PendingRuleDecisionId = state.PendingRuleDecisionId;
             FixedFestivalCityIds = new List<int>(state.FixedFestivalCityIds).AsReadOnly();
             CardDrawOrdinal = state.CardDrawOrdinal;
+            LastDrawnCardId = state.LastDrawnCardId;
             PendingCardId = state.PendingCardId;
             CardProcessedPlayerIds = new List<int>(state.CardProcessedPlayerIds).AsReadOnly();
             ClockRemainingTicks = state.ClockRemainingTicks;
