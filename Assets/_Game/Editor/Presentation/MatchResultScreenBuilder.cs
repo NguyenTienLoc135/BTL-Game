@@ -184,28 +184,66 @@ namespace BTLGame.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 var tab = SecondaryButton(inner, "Tab_" + i, "#" + (i + 1), new Vector2((i - 1.5f) * 290f, 300f), new Vector2(276f, 80f), 26);
+                var tabLabel = tab.GetComponentInChildren<Text>();
+                tabLabel.resizeTextForBestFit = true;
+                tabLabel.resizeTextMinSize = 18;
+                tabLabel.resizeTextMaxSize = 24;
+                tabLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+                tabLabel.verticalOverflow = VerticalWrapMode.Truncate;
                 tabs.GetArrayElementAtIndex(i).objectReferenceValue = tab;
-                labels.GetArrayElementAtIndex(i).objectReferenceValue = tab.GetComponentInChildren<Text>();
+                labels.GetArrayElementAtIndex(i).objectReferenceValue = tabLabel;
             }
 
-            var summary = NewText("Summary", inner, string.Empty, Regular, 30, TextDark, TextAnchor.UpperLeft, new Vector2(-300f, -30f), new Vector2(520f, 560f));
+            var summaryPanel = NewImage("SummaryPanel", inner, BtnGrey, Color.white, new Vector2(-300f, -65f), new Vector2(570f, 500f));
+            summaryPanel.raycastTarget = false;
+            var propertyPanel = NewImage("PropertyPanel", inner, BtnGrey, Color.white, new Vector2(300f, -65f), new Vector2(570f, 500f));
+            propertyPanel.raycastTarget = false;
+
+            NewText("SummaryHead", inner, "TỔNG QUAN", Bold, 25, TextDark, TextAnchor.MiddleLeft, new Vector2(-300f, 150f), new Vector2(510f, 42f));
+            var summary = NewText("Summary", inner, string.Empty, Regular, 22, TextDark, TextAnchor.UpperLeft, new Vector2(-300f, -75f), new Vector2(510f, 400f));
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
             summary.verticalOverflow = VerticalWrapMode.Truncate;
             summary.resizeTextForBestFit = true;
-            summary.resizeTextMinSize = 16;
-            summary.resizeTextMaxSize = 30;
+            summary.resizeTextMinSize = 19;
+            summary.resizeTextMaxSize = 22;
 
-            NewText("PropHead", inner, "Bất động sản", Bold, 30, TextDark, TextAnchor.MiddleLeft, new Vector2(150f, 205f), new Vector2(520f, 44f));
-            var props = NewText("Properties", inner, string.Empty, Regular, 26, TextDark, TextAnchor.UpperLeft, new Vector2(150f, -60f), new Vector2(620f, 520f));
+            NewText("PropHead", inner, "BẤT ĐỘNG SẢN", Bold, 25, TextDark, TextAnchor.MiddleLeft, new Vector2(300f, 150f), new Vector2(510f, 42f));
+
+            var scrollRt = NewRect("PropertiesScroll", inner, new Vector2(300f, -85f), new Vector2(510f, 400f));
+            var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
+            var viewport = NewRect("Viewport", scrollRt, Vector2.zero, Vector2.zero);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var catcher = viewport.gameObject.AddComponent<Image>();
+            catcher.color = new Color(1f, 1f, 1f, 0.001f);
+            var content = NewRect("Content", viewport, Vector2.zero, Vector2.zero);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 4, 4);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 35f;
+
+            var props = NewText("Properties", content, string.Empty, Regular, 21, TextDark, TextAnchor.UpperLeft, Vector2.zero, new Vector2(490f, 100f));
             props.horizontalOverflow = HorizontalWrapMode.Wrap;
-            props.verticalOverflow = VerticalWrapMode.Truncate;
-            props.resizeTextForBestFit = true;
-            props.resizeTextMinSize = 14;
-            props.resizeTextMaxSize = 26;
+            props.verticalOverflow = VerticalWrapMode.Overflow;
 
             so.FindProperty("_detail").objectReferenceValue = parts.Popup;
             so.FindProperty("_summaryText").objectReferenceValue = summary;
             so.FindProperty("_propertyText").objectReferenceValue = props;
+            so.FindProperty("_propertyScroll").objectReferenceValue = scroll;
         }
     }
 }

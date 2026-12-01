@@ -53,6 +53,7 @@ namespace BTLGame.Presentation
         [SerializeField] private Text[] _tabLabels = new Text[4];
         [SerializeField] private Text _summaryText;
         [SerializeField] private Text _propertyText;
+        [SerializeField] private ScrollRect _propertyScroll;
 
         public event Action RestartRequested;
         public event Action MenuRequested;
@@ -89,10 +90,15 @@ namespace BTLGame.Presentation
 
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // Chiếu thử (chỉ Editor/Development build): F10 hiện chuỗi màn cuối trận với dữ liệu mẫu để kiểm tra giao diện.
+        // Chiếu thử (chỉ Editor/Development build): F10 mở chuỗi màn kết quả bằng dữ liệu mẫu.
         private void LateUpdate()
         {
             if (UnityEngine.InputSystem.Keyboard.current == null || !UnityEngine.InputSystem.Keyboard.current.f10Key.wasPressedThisFrame) return;
+            ShowTestResult();
+        }
+
+        private void ShowTestResult()
+        {
             var props = new List<MatchResultProperty>
             {
                 new MatchResultProperty(1, "TP. Hồ Chí Minh", "Nhà 3", 800000), new MatchResultProperty(2, "Đà Nẵng", "Khách sạn", 960000),
@@ -264,6 +270,11 @@ namespace BTLGame.Presentation
             }
 
             if (_propertyText != null) _propertyText.text = props.ToString();
+            if (_propertyScroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                _propertyScroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         private static float EaseOutBack(float x)
