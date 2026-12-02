@@ -77,7 +77,7 @@ namespace BtlGame.Core
             long requiredAmount = plan.SourceCardId == 1 ? 300000 : plan.SourceCardId == 10 ? 100000 :
                 plan.SourceCardId == 14 ? 200000 : plan.SourceCardId == 12 ? 200000 : 0;
             if (plan.Amount != requiredAmount) throw new InvalidOperationException("Số tiền thẻ không đúng luật.");
-            if (plan.Kind == CardEffectKind.BankCredit) checked { long cash = actor.Cash + 300000; }
+            if (plan.Kind == CardEffectKind.BankCredit) _ = checked(actor.Cash + 300000);   // báo tràn số trước khi áp dụng
             if (plan.Kind == CardEffectKind.Earthquake || plan.Kind == CardEffectKind.Destroy || plan.Kind == CardEffectKind.PowerOutage)
             {
                 if (!plan.TargetTileId.HasValue || !IsCardAttackTarget(actor.Id, plan.TargetTileId.Value, plan.Kind))

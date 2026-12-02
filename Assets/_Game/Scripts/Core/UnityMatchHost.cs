@@ -39,7 +39,7 @@ namespace BtlGame.Core
         private void Start()
         {
             _board = FindAnyObjectByType<BoardView>();
-            _ui = FindGameplayUi();
+            _ui = FindUi<IGameplayUi>();
             if (_board == null || _ui == null) throw new InvalidOperationException("Gameplay thiếu BoardView hoặc IGameplayUi (PresentationGameplayUi).");
             if (_nextSetup == null)
             {
@@ -55,26 +55,26 @@ namespace BtlGame.Core
                 if (player.Controller == ControllerKind.AI) _ais.Add(player.Id, new AiController(Match, player.Id));
             _ui.ActionRequested += OnHudAction;
             _ui.DecisionRequested += OnDecision;
-            _skillUi = FindSkillPicker();
+            _skillUi = FindUi<ISkillPickerUi>();
             if (_skillUi != null)
             {
                 _skillUi.SkillConfirmed += OnSkillConfirmed;
                 _skillUi.SkillCancelled += OnSkillCancelled;
             }
-            _liquidationUi = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).OfType<ILiquidationUi>().FirstOrDefault();
+            _liquidationUi = FindUi<ILiquidationUi>();
             if (_liquidationUi != null)
             {
                 _liquidationUi.LiquidationConfirmed += OnLiquidationConfirmed;
                 _liquidationUi.LiquidationMinimized += OnLiquidationMinimized;
             }
-            _tilePicker = FindTilePicker();
+            _tilePicker = FindUi<ITilePickerUi>();
             if (_tilePicker != null)
             {
                 _tilePicker.TileChosen += OnTileChosen;
                 _tilePicker.SkipRequested += OnPickSkip;
                 _tilePicker.OtherActionsRequested += OnPickOtherActions;
             }
-            _resultUi = FindResultUi();
+            _resultUi = FindUi<IMatchResultUi>();
             if (_resultUi != null)
             {
                 _resultUi.RestartRequested += OnRestartRequested;
@@ -85,18 +85,11 @@ namespace BtlGame.Core
             Refresh();
         }
 
-        private static IMatchResultUi FindResultUi()
+        /// <summary>Tìm thành phần giao diện theo interface (không phụ thuộc lớp cụ thể); chỉ gọi lúc khởi tạo trận.</summary>
+        private static T FindUi<T>() where T : class
         {
-            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-                if (behaviour is IMatchResultUi ui) return ui;
-            return null;
-        }
-
-        private static IGameplayUi FindGameplayUi()
-        {
-            // Tìm theo interface IGameplayUi, không phụ thuộc lớp giao diện cụ thể.
-            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-                if (behaviour is IGameplayUi ui) return ui;
+            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (behaviour is T ui) return ui;
             return null;
         }
 
