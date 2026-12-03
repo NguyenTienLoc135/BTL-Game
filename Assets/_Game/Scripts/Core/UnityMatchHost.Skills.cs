@@ -21,13 +21,6 @@ namespace BtlGame.Core
 
         private LegalAction[] _skillActions;   // kỹ năng hợp lệ lúc mở màn chọn
 
-        private static ISkillPickerUi FindSkillPicker()
-        {
-            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-                if (behaviour is ISkillPickerUi ui) return ui;
-            return null;
-        }
-
         private void ShowSkillScreen(int actor, IReadOnlyList<LegalAction> legal)
         {
             GameSnapshot snapshot = Match.QuerySnapshot();

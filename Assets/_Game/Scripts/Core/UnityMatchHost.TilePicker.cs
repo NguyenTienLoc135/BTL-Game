@@ -21,13 +21,6 @@ namespace BtlGame.Core
 
         private LegalAction[] _picking;   // lựa chọn đang chờ khi chọn ô trên bàn
 
-        private static ITilePickerUi FindTilePicker()
-        {
-            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (behaviour is ITilePickerUi ui) return ui;
-            return null;
-        }
-
         private void ShowTeleportPicker(IReadOnlyList<LegalAction> actions)
         {
             _popupId = ++_nextPopupId;   // đang chờ quyết định: chặn mở popup khác và thao tác HUD

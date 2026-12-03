@@ -113,7 +113,8 @@ namespace BtlGame.Core
             for (int i = 0; i < investments.Count; i++) property.MutableInvestedByLevel[i] = investments[i];
             property.BeachInvestment = 0;
             RemovePowerOutageForTile(tileId);
-            State.CurrentLandingDecisionUsed = true;
+            // Mua từ xa bằng Ultimate không tiêu lựa chọn mua/nâng của ô đang đứng.
+            if (!authorizedRemote) State.CurrentLandingDecisionUsed = true;
             State.Revision++;
             CheckImmediateWin(buyerId);
             return cost;
