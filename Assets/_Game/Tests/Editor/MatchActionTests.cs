@@ -181,6 +181,24 @@ namespace BtlGame.Tests
             Assert.That(core.State.PendingObligation, Is.Null);
         }
 
+        [Test]
+        public void InvestorUltimateDoesNotSpendTheLandingBuyOrUpgradeChoice()
+        {
+            var core = NewCore(RoleId.Investor);
+            Own(core, 2, 1, PropertyLevel.House3);
+            Submit(core, GameActionKind.UseUltimate, 1);
+            Assert.That(core.State.CurrentLandingDecisionUsed, Is.False);
+        }
+
+        [Test]
+        public void InvestorUltimateIsNotOfferedWhileALandingIsResolving()
+        {
+            var core = NewCore(RoleId.Investor);
+            Own(core, 2, 1, PropertyLevel.House3);
+            ArrangeLanding(core, 2);
+            Assert.That(Contains(core, GameActionKind.UseUltimate), Is.False);
+        }
+
         [TestCase(1, PropertyLevel.Hotel)]
         [TestCase(4, PropertyLevel.Stake)]
         public void S05InvestorUltimateCannotTargetHotelOrBeach(int tile, PropertyLevel level)
