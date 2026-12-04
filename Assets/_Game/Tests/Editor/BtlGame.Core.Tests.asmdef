@@ -1,0 +1,24 @@
+{
+  "name": "BtlGame.Core.Tests",
+  "rootNamespace": "BtlGame.Tests",
+  "references": [
+    "BtlGame.Gameplay",
+    "BtlGame.Presentation",
+    "Unity.ugui",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "noEngineReferences": false
+}
